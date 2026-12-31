@@ -8,7 +8,9 @@ import { join, resolve } from "node:path";
 import { afterEach, beforeEach } from "vitest";
 
 const PI = resolve("node_modules/.bin/pi");
-const EXTENSIONS = ["src/index.ts", "src/mcpfs/index.ts"].map((path) => `-e "${resolve(path)}"`).join(" ");
+const EXTENSIONS = ["src/hooks/index.ts", "src/index.ts", "src/mcpfs/index.ts"]
+	.map((path) => `-e "${resolve(path)}"`)
+	.join(" ");
 
 export interface ChatRequest {
 	messages: { role: string; content: unknown }[];
@@ -73,7 +75,16 @@ export function usePi() {
 				const child = execFile(
 					"bash",
 					["-c", command(task, flags)],
-					{ cwd: pi.dir, env: { ...process.env, PI_CODING_AGENT_DIR: pi.dir, PI_OFFLINE: "1", ...env } },
+					{
+						cwd: pi.dir,
+						env: {
+							...process.env,
+							PI_CODING_AGENT_DIR: pi.dir,
+							CLAUDE_CONFIG_DIR: pi.dir,
+							PI_OFFLINE: "1",
+							...env,
+						},
+					},
 					(error, stdout, stderr) =>
 						error ? fail(new Error(`${error.message}\n${stderr}`)) : done({ stdout, stderr }),
 				);

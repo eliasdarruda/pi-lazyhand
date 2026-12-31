@@ -6,6 +6,7 @@ Changes how [pi](https://pi.dev) works, for every session:
 - It sees a usage meter after each turn. When it starts another `pi` from the shell, that run counts toward its parent.
 - MCP servers are files, found and started only when needed.
 - On a ChatGPT login, long sessions are compacted as Codex does it.
+- Claude Code hooks run in pi too.
 
 It suits frontier models. Smaller ones may do better with pi's own prompt and tools: run `pi -ne` for a session without any extensions.
 
@@ -63,6 +64,20 @@ The thresholds are in `agent/settings.json`. When OpenAI releases a model, add i
 
 To go back to pi's own compaction, disable `src/compaction/index.ts` in `pi config`.
 
+## Claude Code hooks
+
+The hooks in `.claude/settings.json`, `.claude/settings.local.json` and `~/.claude/settings.json` run in pi, with the same JSON on stdin, exit codes and answers as in Claude Code. The model sees what they report as `[hook] ...`. `/hooks` lists them.
+
+- **A project's hooks need your approval.** They run only in folders saved as trusted (`/trust`, then restart pi). pi's own check is not enough: it does not ask about a folder that only has `.claude`.
+- `PostToolUse` also runs after a `bash` command that fails, unlike in Claude Code. One command often edits files and then fails a test, and hooks that lint edits still have to see it.
+- pi can be started from a folder inside the repo.
+- Events: `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`, `PostToolUseFailure`, `Stop`, `PreCompact`, `PostCompact`, `SessionEnd`. Only `command` hooks run. Others, and those with an `if`, are skipped with a warning.
+- The model works through `bash`, so hooks for `Edit` or `Write` rarely run, and MCP tools count as `Bash`.
+- `transcript_path` is pi's session file, which has a different format from Claude Code's.
+- Permission rules such as `permissions.deny` are not read.
+
+To turn it off, disable `src/hooks/index.ts` in `pi config`.
+
 ## This repo is the setup
 
 Like dotfiles: `install.sh` links everything in `agent/` into `~/.pi/agent`, so the files pi uses are the ones in git. After `pi mcp add` or a change in `/settings`, commit and push.
@@ -115,6 +130,8 @@ For mcpfs, `src/mcpfs/index.ts` writes the files to a private temporary director
 
 For compaction, `src/compaction/index.ts` makes the requests through pi's own Codex client. `checkpoint.ts` builds what is stored in pi's compaction entry and puts it into later requests.
 
+For hooks, `src/hooks/config.ts` reads the settings, `run.ts` runs the commands and reads their answers, and `index.ts` connects them to pi's events. It is listed first in `package.json`, so hooks see commands before barehand adds to them.
+
 ## Develop
 
 ```bash
@@ -124,4 +141,4 @@ npm run check    # types, lint, tests
 
 Most tests run the real pi against a scripted local model (`test/harness.ts`), so they need no credentials.
 
-Barehand is based on pi-freehand and Microsoft's FreeHand, the file layout of mcpfs on [openai/mcpfs](https://github.com/openai/mcpfs), and compaction on [pi-codex-compaction](https://github.com/ogulcancelik/pi-extensions/tree/main/packages/pi-codex-compaction); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Barehand is based on pi-freehand and Microsoft's FreeHand, the file layout of mcpfs on [openai/mcpfs](https://github.com/openai/mcpfs), and compaction on [pi-codex-compaction](https://github.com/ogulcancelik/pi-extensions/tree/main/packages/pi-codex-compaction), and hooks on [pi-claude-hooks](https://github.com/jordyvanvorselen/pi-claude-hooks); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
