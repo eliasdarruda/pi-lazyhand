@@ -4,8 +4,8 @@
  */
 import { COUNTERS, formatCost, formatTokens, isConfidence, type Spend } from "./usage.ts";
 
-const TAG = "[barehand:report]";
-const LINE = /^\[barehand:report\] (\{.*\})[ \t\r]*(?:\n|$)/gm;
+const TAG = "[lazyhand:report]";
+const LINE = /^\[lazyhand:report\] (\{.*\})[ \t\r]*(?:\n|$)/gm;
 
 export interface Report extends Spend {
 	/** One per process. */

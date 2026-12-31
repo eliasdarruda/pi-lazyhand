@@ -91,7 +91,7 @@ beforeEach(async () => {
 		res.end(sse({ type: "message", id: "msg", role: "assistant", status: "completed", content }));
 	});
 	await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-	dir = await mkdtemp(join(tmpdir(), "barehand-compaction-"));
+	dir = await mkdtemp(join(tmpdir(), "lazyhand-compaction-"));
 	const claims = { "https://api.openai.com/auth": { chatgpt_account_id: "test" } };
 	const apiKey = `x.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.x`;
 	const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -161,7 +161,7 @@ it("replaces the conversation with OpenAI's checkpoint, and seals again on top o
 	expect(after).toContain("sealed-1");
 	expect(after).toContain("first question");
 	expect(after).toContain("third question");
-	expect(after).not.toMatch(/answer 1|answer 2|THE TEXT SUMMARY|barehand checkpoint/);
+	expect(after).not.toMatch(/answer 1|answer 2|THE TEXT SUMMARY|lazyhand checkpoint/);
 	expect(last().input[0]).toEqual(before.input[0]);
 
 	await compactNow();
@@ -213,7 +213,7 @@ it("writes one handoff for a model that cannot read the checkpoint", async () =>
 	expect(JSON.stringify(handoffs[0]?.input)).toContain("sealed-1");
 	expect(last().model).toBe("m");
 	expect(JSON.stringify(last().input)).toContain("THE HANDOFF");
-	expect(JSON.stringify(last().input)).not.toMatch(/sealed|barehand checkpoint/);
+	expect(JSON.stringify(last().input)).not.toMatch(/sealed|lazyhand checkpoint/);
 
 	await ask("asked elsewhere again");
 	expect(requests.filter(isHandoff)).toHaveLength(1);

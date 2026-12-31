@@ -1,5 +1,5 @@
 {
-	"name": "pi-barehand",
+	"name": "pi-lazyhand",
 	"version": "0.1.0",
 	"private": true,
 	"description": "Makes pi work from a shell with a short prompt and a usage meter, turns MCP servers into files that load only when used, compacts long sessions the way Codex does, and runs Claude Code hooks.",

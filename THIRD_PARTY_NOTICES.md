@@ -1,6 +1,6 @@
 # Third-party notices
 
-Barehand is a rewrite of the ideas in two MIT-licensed projects, and parts of its design follow them closely:
+Lazyhand is a rewrite of the ideas in two MIT-licensed projects, and parts of its design follow them closely:
 
 - pi-freehand by Sean Davis: https://github.com/seandavi/pi-freehand
 - FreeHand by Microsoft Research: https://github.com/microsoft/FreeHand

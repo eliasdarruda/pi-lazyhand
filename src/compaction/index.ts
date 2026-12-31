@@ -26,7 +26,7 @@ const PROVIDER = "openai-codex";
 const FEATURE_HEADER = "x-codex-beta-features";
 const FEATURE = "remote_compaction_v2";
 const TIMEOUT_MS = 5 * 60_000;
-const HANDOFF = "barehand-codex-handoff";
+const HANDOFF = "lazyhand-codex-handoff";
 const SEALED =
 	"Compacted by OpenAI into an encrypted checkpoint, which stands in for the earlier conversation.";
 const HANDOFF_PROMPT = `Another model is taking over and cannot see this conversation. Write its handoff, without calling tools: the user's goals and constraints, decisions and why they were made, what is done and how it was checked, the current state, and what is left. Keep exact paths, names, commands, numbers and errors.`;

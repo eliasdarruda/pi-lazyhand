@@ -1,6 +1,6 @@
-# pi-barehand
+# pi-lazyhand
 
-Changes how [pi](https://pi.dev) works, for every session:
+Gives [pi](https://pi.dev) as little as possible up front and lets the model fetch the rest when it needs it. It applies to every session:
 
 - The model gets a shell and a short prompt in place of pi's file tools and guides, and decides the rest itself. Tools from other extensions stay.
 - It sees a usage meter after each turn. When it starts another `pi` from the shell, that run counts toward its parent.
@@ -82,8 +82,8 @@ To turn it off, disable `src/hooks/index.ts` in `pi config`.
 Like dotfiles: `install.sh` links everything in `agent/` into `~/.pi/agent`, so the files pi uses are the ones in git. After `pi mcp add` or a change in `/settings`, commit and push.
 
 ```bash
-git clone git@github.com:eliasdarruda/pi-barehand.git ~/workspace/pi-barehand
-~/workspace/pi-barehand/install.sh
+git clone git@github.com:eliasdarruda/pi-lazyhand.git ~/workspace/pi-lazyhand
+~/workspace/pi-lazyhand/install.sh
 ```
 
 It installs the pi version this repo is tested with, links the files (keeping a backup of any it replaces) and adds the plugins. Run it again after adding something to `agent/`, such as `AGENTS.md`, `keybindings.json`, `prompts/`, `skills/`, `themes/` or `extensions/`.
@@ -96,19 +96,19 @@ All are environment variables, so nested runs inherit them.
 
 | Variable                           | Meaning                                                                                                                                                                          |
 | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BAREHAND_TOOLS`                   | Tools to keep, comma-separated, `*` as wildcard. Default: all but pi's file tools. `+read,+edit` adds to the default; `bash` alone replaces it. Never turns on a tool pi has off |
-| `BAREHAND_MAX_DEPTH`               | How many levels of nested runs may use tools. `0` allows none                                                                                                                    |
-| `BAREHAND_PRICE_AS=provider/model` | Estimate dollars at this model's rates when the real cost is unknown, as on a subscription                                                                                       |
+| `LAZYHAND_TOOLS`                   | Tools to keep, comma-separated, `*` as wildcard. Default: all but pi's file tools. `+read,+edit` adds to the default; `bash` alone replaces it. Never turns on a tool pi has off |
+| `LAZYHAND_MAX_DEPTH`               | How many levels of nested runs may use tools. `0` allows none                                                                                                                    |
+| `LAZYHAND_PRICE_AS=provider/model` | Estimate dollars at this model's rates when the real cost is unknown, as on a subscription                                                                                       |
 
-`BAREHAND_DEPTH` is set for nested runs automatically.
+`LAZYHAND_DEPTH` is set for nested runs automatically.
 
-A setting that cannot be read (`BAREHAND_MAX_DEPTH=two`) blocks tool calls until it is fixed.
+A setting that cannot be read (`LAZYHAND_MAX_DEPTH=two`) blocks tool calls until it is fixed.
 
 ## Safety
 
 - The model runs shell commands with your permissions and credentials, with no confirmation. Use a container for code you do not trust.
 - Nothing limits what a run may spend. The meter only shows it.
-- MCP tools are run through `bash`. Extensions that ask before a tool call see the shell command, not a separate MCP call, and `BAREHAND_TOOLS=bash` does not block MCP. Use `--no-mcp` for that.
+- MCP tools are run through `bash`. Extensions that ask before a tool call see the shell command, not a separate MCP call, and `LAZYHAND_TOOLS=bash` does not block MCP. Use `--no-mcp` for that.
 - Reports are read from command output, so a command could print a fake one and inflate the meter.
 
 ## How it works
@@ -118,7 +118,7 @@ A setting that cannot be read (`BAREHAND_MAX_DEPTH=two`) blocks tool calls until
 - `settings.ts` reads the environment, matches tool names, and decides when to refuse a tool call
 - `usage.ts` prices messages and adds up spend
 - `ledger.ts` tracks own and nested spend
-- `report.ts` is the `[barehand:report]` line a nested run prints for its parent
+- `report.ts` is the `[lazyhand:report]` line a nested run prints for its parent
 - `meter.ts` and `prompt.ts` are the text the model sees
 
 Nested runs report on stderr after every turn, because pi kills timed-out commands without warning. The parent keeps the latest report from each run. History is never edited, which keeps the provider's prompt cache valid.
@@ -127,7 +127,7 @@ For mcpfs, `src/mcpfs/index.ts` writes the files to a private temporary director
 
 For compaction, `src/compaction/index.ts` makes the requests through pi's own Codex client. `checkpoint.ts` builds what is stored in pi's compaction entry and puts it into later requests.
 
-For hooks, `src/hooks/config.ts` reads the settings, `run.ts` runs the commands and reads their answers, and `index.ts` connects them to pi's events. It is listed first in `package.json`, so hooks see commands before barehand adds to them.
+For hooks, `src/hooks/config.ts` reads the settings, `run.ts` runs the commands and reads their answers, and `index.ts` connects them to pi's events. It is listed first in `package.json`, so hooks see commands before lazyhand adds to them.
 
 ## Develop
 
@@ -138,4 +138,4 @@ npm run check    # types, lint, tests
 
 Most tests run the real pi against a scripted local model (`test/harness.ts`), so they need no credentials.
 
-Barehand is based on pi-freehand and Microsoft's FreeHand, the file layout of mcpfs on [openai/mcpfs](https://github.com/openai/mcpfs), and compaction on [pi-codex-compaction](https://github.com/ogulcancelik/pi-extensions/tree/main/packages/pi-codex-compaction), and hooks on [pi-claude-hooks](https://github.com/jordyvanvorselen/pi-claude-hooks); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Lazyhand is based on pi-freehand and Microsoft's FreeHand, the file layout of mcpfs on [openai/mcpfs](https://github.com/openai/mcpfs), and compaction on [pi-codex-compaction](https://github.com/ogulcancelik/pi-extensions/tree/main/packages/pi-codex-compaction), and hooks on [pi-claude-hooks](https://github.com/jordyvanvorselen/pi-claude-hooks); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

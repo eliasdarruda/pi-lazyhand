@@ -28,7 +28,7 @@ it("shows the model what a hook reports, before the meter", async () => {
 	await pi.run("solo");
 	expect(results(pi.requests[1])[0]).toMatch(/\[hook\] lint: bad line\n[\s\S]*\[meter\] turn 1/);
 	const payload = JSON.parse(await file("post.json"));
-	// The command as the model wrote it, without what barehand adds to it.
+	// The command as the model wrote it, without what lazyhand adds to it.
 	expect(payload).toMatchObject({
 		hook_event_name: "PostToolUse",
 		tool_name: "Bash",

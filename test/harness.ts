@@ -112,7 +112,7 @@ export function usePi() {
 			res.end(reply(pi.script[task]?.[call] ?? { say: "off script" }, call));
 		});
 		await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
-		pi.dir = await mkdtemp(join(tmpdir(), "barehand-"));
+		pi.dir = await mkdtemp(join(tmpdir(), "lazyhand-"));
 		const fake = {
 			baseUrl: `http://127.0.0.1:${(server.address() as AddressInfo).port}/v1`,
 			apiKey: "none",

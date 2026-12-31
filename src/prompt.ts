@@ -1,5 +1,5 @@
 /** Replaces pi's preamble and tool guides. pi still adds AGENTS.md, skills, and the working directory. */
-export function barehandPrompt(tools: readonly string[]): string {
+export function lazyhandPrompt(tools: readonly string[]): string {
 	const paragraphs = [
 		"You are a coding agent working directly on the user's machine. The harness around you does very little: it runs the tools you call, returns their output, and repeats. Planning, exploring, editing, checking your work and managing your context are up to you. Finish the task correctly, and spend no more than it needs.",
 		'Use the shell for anything it can do, including reading and editing files. Set a timeout on commands that might hang. If a separate agent would help, run `pi -p "<task>"` from the shell; it starts with no knowledge of this conversation, and its usage counts toward yours.',

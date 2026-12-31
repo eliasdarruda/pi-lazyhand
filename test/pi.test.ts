@@ -20,7 +20,7 @@ it("gives the model bash, our prompt and a meter", async () => {
 it("adds a nested run's usage to its parent", async () => {
 	pi.script = {
 		parent: [{ bash: command("nested") }, { say: "all done" }],
-		nested: [{ bash: "echo depth=$BAREHAND_DEPTH" }, { say: "pong" }],
+		nested: [{ bash: "echo depth=$LAZYHAND_DEPTH" }, { say: "pong" }],
 	};
 	const { stdout, stderr } = await pi.run("parent");
 
@@ -30,23 +30,23 @@ it("adds a nested run's usage to its parent", async () => {
 	expect(seen).toContain("pong");
 	expect(seen).toContain("[nested run] 2 turns · 2.0k tokens · $0.20");
 	expect(seen).toContain("$0.30 · 1 nested run, own share $0.10");
-	expect(seen).not.toContain("[barehand:report]");
+	expect(seen).not.toContain("[lazyhand:report]");
 	expect(stdout.trim()).toBe("all done"); // a run nobody nested keeps its output clean
-	expect(stderr).not.toContain("[barehand:report]");
+	expect(stderr).not.toContain("[lazyhand:report]");
 });
 
 it("refuses tool calls when a limit is mistyped", async () => {
 	pi.script = { solo: [{ bash: "echo ran" }, { say: "stopped" }] };
-	const { stderr } = await pi.run("solo", { BAREHAND_MAX_DEPTH: "two" });
-	expect(results(pi.requests[1])[0]).toContain('BAREHAND_MAX_DEPTH="two" is not a whole number');
-	expect(stderr).toContain("BAREHAND_MAX_DEPTH");
+	const { stderr } = await pi.run("solo", { LAZYHAND_MAX_DEPTH: "two" });
+	expect(results(pi.requests[1])[0]).toContain('LAZYHAND_MAX_DEPTH="two" is not a whole number');
+	expect(stderr).toContain("LAZYHAND_MAX_DEPTH");
 });
 
 it("gives way to tools and a prompt the user chose", async () => {
 	pi.script = { solo: [{ say: "done" }] };
 	await pi.run("solo", {}, "--tools read,grep");
 	await pi.run("solo", {}, "--system-prompt custom-words");
-	await pi.run("solo", { BAREHAND_TOOLS: "+read" });
+	await pi.run("solo", { LAZYHAND_TOOLS: "+read" });
 	const [chosen, custom, added] = pi.requests.map((request) => ({
 		tools: request.tools?.map((t) => t.function.name),
 		system: textOf(request.messages[0]?.content),

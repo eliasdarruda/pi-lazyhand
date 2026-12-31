@@ -2,7 +2,7 @@
 import { isDeepStrictEqual } from "node:util";
 import type { ProjectedSessionEntry, SessionEntry } from "@earendil-works/pi-coding-agent";
 
-const KIND = "barehand-codex-checkpoint";
+const KIND = "lazyhand-codex-checkpoint";
 /** User messages kept word for word before the checkpoint, newest first. */
 const KEPT_USER_TOKENS = 64_000;
 const BYTES_PER_TOKEN = 4;
@@ -62,7 +62,7 @@ export function canShare(one: string, other: string): boolean {
 	return one === other || (SHARING_MODELS.has(one) && SHARING_MODELS.has(other));
 }
 
-const markerOf = ({ entryId }: Checkpoint) => `[barehand checkpoint ${entryId}]`;
+const markerOf = ({ entryId }: Checkpoint) => `[lazyhand checkpoint ${entryId}]`;
 type Marker = { role: "user"; content: string; timestamp: number };
 export const isMarker = (message: { role: string }, checkpoint: Checkpoint): boolean =>
 	message.role === "user" && (message as Marker).content === markerOf(checkpoint);

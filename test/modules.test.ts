@@ -29,7 +29,7 @@ describe("settings", () => {
 	});
 
 	it("adds to the default tools with + entries and otherwise replaces them", () => {
-		const tools = (value: string) => readSettings({ BAREHAND_TOOLS: value }).tools;
+		const tools = (value: string) => readSettings({ LAZYHAND_TOOLS: value }).tools;
 		expect(tools("+read, +web_*")).toEqual({ names: ["read", "web_*"], only: false });
 		expect(tools("bash,+read")).toEqual({ names: ["bash", "read"], only: true });
 		expect(tools(" ,+ ")).toEqual({ names: [], only: false });
@@ -42,10 +42,10 @@ describe("settings", () => {
 	});
 
 	it.each([
-		["BAREHAND_MAX_DEPTH", "1.5"],
-		["BAREHAND_MAX_DEPTH", "-1"],
-		["BAREHAND_MAX_DEPTH", "two"],
-		["BAREHAND_PRICE_AS", "opus"],
+		["LAZYHAND_MAX_DEPTH", "1.5"],
+		["LAZYHAND_MAX_DEPTH", "-1"],
+		["LAZYHAND_MAX_DEPTH", "two"],
+		["LAZYHAND_PRICE_AS", "opus"],
 	])("refuses tool calls when %s is %s", (name, value) => {
 		const settings = readSettings({ [name]: value });
 		expect(settings.problems).toHaveLength(1);
@@ -53,7 +53,7 @@ describe("settings", () => {
 	});
 
 	it("keeps slashes in a model id", () => {
-		expect(readSettings({ BAREHAND_PRICE_AS: "router/lab/model" }).priceAs).toEqual({
+		expect(readSettings({ LAZYHAND_PRICE_AS: "router/lab/model" }).priceAs).toEqual({
 			provider: "router",
 			id: "lab/model",
 		});
@@ -120,9 +120,9 @@ describe("reports", () => {
 
 	it.each([
 		["this process's own report", encodeReport(report({ run: "me" }))],
-		["broken JSON", "[barehand:report] {nope}"],
+		["broken JSON", "[lazyhand:report] {nope}"],
 		["negative amounts", encodeReport(report({ cost: -5 }))],
-		["a missing field", '[barehand:report] {"run":"x","turns":1,"tokens":1,"cost":1}'],
+		["a missing field", '[lazyhand:report] {"run":"x","turns":1,"tokens":1,"cost":1}'],
 		["a report inside a line", `echo ${encodeReport(report())}`],
 	])("leaves %s alone", (_name, line) => {
 		expect(takeReports(`${line}\n`, "me")).toEqual({ text: `${line}\n`, reports: [] });
@@ -146,8 +146,8 @@ describe("ledger", () => {
 	});
 
 	it("refuses below the depth limit", () => {
-		expect(refusal(readSettings({ BAREHAND_DEPTH: "1", BAREHAND_MAX_DEPTH: "1" }))).toBeUndefined();
-		expect(refusal(readSettings({ BAREHAND_DEPTH: "2", BAREHAND_MAX_DEPTH: "1" }))).toContain("2 deep");
+		expect(refusal(readSettings({ LAZYHAND_DEPTH: "1", LAZYHAND_MAX_DEPTH: "1" }))).toBeUndefined();
+		expect(refusal(readSettings({ LAZYHAND_DEPTH: "2", LAZYHAND_MAX_DEPTH: "1" }))).toContain("2 deep");
 	});
 });
 

@@ -2,10 +2,10 @@
 import type { ModelRef } from "./usage.ts";
 
 export const ENV = {
-	tools: "BAREHAND_TOOLS",
-	depth: "BAREHAND_DEPTH",
-	maxDepth: "BAREHAND_MAX_DEPTH",
-	priceAs: "BAREHAND_PRICE_AS",
+	tools: "LAZYHAND_TOOLS",
+	depth: "LAZYHAND_DEPTH",
+	maxDepth: "LAZYHAND_MAX_DEPTH",
+	priceAs: "LAZYHAND_PRICE_AS",
 } as const;
 
 /** pi's own tools for what the shell already does. */
@@ -59,7 +59,7 @@ export function readSettings(env: Record<string, string | undefined>): Settings 
 
 /** Why tool calls must be refused, if they must. */
 export function refusal({ problems, depth, maxDepth }: Settings): string | undefined {
-	if (problems.length > 0) return `Barehand settings are invalid: ${problems.join("; ")}.`;
+	if (problems.length > 0) return `Lazyhand settings are invalid: ${problems.join("; ")}.`;
 	if (maxDepth !== undefined && depth > maxDepth) {
 		return `This run is nested ${depth} deep and the limit is ${maxDepth}.`;
 	}

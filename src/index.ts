@@ -1,5 +1,5 @@
 /**
- * Makes pi work barehanded: the shell instead of file tools, a short prompt, and a usage meter. This file connects pi's events to
+ * Keeps pi lazy: the shell instead of file tools, a short prompt, and a usage meter. This file connects pi's events to
  * the other modules, which hold the logic.
  */
 import { randomUUID } from "node:crypto";
@@ -10,7 +10,7 @@ import {
 } from "@earendil-works/pi-coding-agent";
 import { fileReport, type Ledger, newLedger, totalSpend } from "./ledger.ts";
 import { meterLine } from "./meter.ts";
-import { barehandPrompt } from "./prompt.ts";
+import { lazyhandPrompt } from "./prompt.ts";
 import { describeReport, encodeReport, type Report, takeReports } from "./report.ts";
 import {
 	ENV,
@@ -36,12 +36,12 @@ interface Run {
 // pi runs this module again on /reload, /new, /resume and /fork. The run belongs to the process, so totals
 // carry on across those.
 const store = globalThis as { [key: symbol]: Run | undefined };
-const RUN = Symbol.for("pi-barehand.run");
+const RUN = Symbol.for("pi-lazyhand.run");
 
 /** Tools named on the command line are what the user wants, so they are left as they are. */
 const choseTools = process.argv.some((arg) => arg === "--tools" || arg === "-t");
 
-export default function barehand(pi: ExtensionAPI): void {
+export default function lazyhand(pi: ExtensionAPI): void {
 	let run: Run | undefined;
 	let lastCallOfTurn: string | undefined;
 	let unreported = false;
@@ -120,8 +120,8 @@ export default function barehand(pi: ExtensionAPI): void {
 		}
 		if (!run) return;
 		for (const problem of run.settings.problems) {
-			if (ctx.hasUI) ctx.ui.notify(`Barehand: ${problem}`, "error");
-			else process.stderr.write(`barehand: ${problem}\n`);
+			if (ctx.hasUI) ctx.ui.notify(`Lazyhand: ${problem}`, "error");
+			else process.stderr.write(`lazyhand: ${problem}\n`);
 		}
 	});
 
@@ -134,7 +134,7 @@ export default function barehand(pi: ExtensionAPI): void {
 		if (!tools.includes("bash") || systemPromptOptions.customPrompt) return;
 		// pi describes MCP tools itself, and some may still be connecting.
 		const named = tools.filter((name) => !name.startsWith("mcp__"));
-		systemPromptOptions.customPrompt = barehandPrompt(named);
+		systemPromptOptions.customPrompt = lazyhandPrompt(named);
 	});
 
 	pi.on("message_end", (event, ctx) => {
@@ -216,7 +216,7 @@ export default function barehand(pi: ExtensionAPI): void {
 		const { input, output, cacheRead, cacheWrite, tokens, cost } = added;
 		// Puts nested usage in pi's footer and /session totals.
 		pi.appendUsage({
-			kind: "barehand-nested",
+			kind: "lazyhand-nested",
 			provider: nested.provider,
 			model: nested.model,
 			note: `depth ${nested.depth}`,
