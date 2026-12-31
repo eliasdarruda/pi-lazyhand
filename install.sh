@@ -13,6 +13,7 @@ fi
 [[ -d $repo/node_modules ]] || npm --prefix "$repo" ci
 
 git -C "$repo" config filter.pi-settings.clean "node scripts/clean-settings.js"
+git -C "$repo" config filter.pi-settings.smudge cat
 git -C "$repo" config filter.pi-settings.required true
 
 mkdir -p "$target"

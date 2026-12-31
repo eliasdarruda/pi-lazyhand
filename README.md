@@ -1,5 +1,11 @@
 # pi-lazyhand
 
+[![Cost, time and token use of pi-lazyhand, Codex and Claude Code over 10 runs each. The numbers are in BENCHMARKS.md.](benchmarks/benchmark.png)](BENCHMARKS.md)
+
+Three harnesses on the same tasks: pi-lazyhand and Codex with GPT-6.3 Astra on a ChatGPT subscription, and Claude Code with Opus 5.6 on a Claude subscription. pi-lazyhand matched Codex on quality, took about as long, and cost 22% less at API list prices: $6.73 against $8.66 for 10 runs. The saving comes from cached input; its uncached input was 12% higher. Claude Code cost $19.65. [How it was tested, with all 30 runs](BENCHMARKS.md).
+
+## What it changes
+
 Gives [pi](https://pi.dev) as little as possible up front and lets the model fetch the rest when it needs it. It applies to every session:
 
 - The model gets a shell and a short prompt in place of pi's file tools and guides, and decides the rest itself. Tools from other extensions stay.

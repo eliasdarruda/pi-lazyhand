@@ -1,0 +1,555 @@
+{
+ "users": [
+  {
+   "id": "6513270e-269e-4d37-b2a7-4de452e6b438",
+   "name": "Sam Rivers",
+   "email": "sam@acme.example",
+   "displayName": "sam",
+   "isAdmin": true,
+   "isActive": true
+  },
+  {
+   "id": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "name": "Priya Nair",
+   "email": "priya@acme.example",
+   "displayName": "priya",
+   "isAdmin": false,
+   "isActive": true
+  },
+  {
+   "id": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "name": "Tom Becker",
+   "email": "tom@acme.example",
+   "displayName": "tom",
+   "isAdmin": false,
+   "isActive": true
+  },
+  {
+   "id": "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+   "name": "Lena Ortiz",
+   "email": "lena@acme.example",
+   "displayName": "lena",
+   "isAdmin": false,
+   "isActive": true
+  },
+  {
+   "id": "6b0d549b-6f03-475a-9600-a35a099950d8",
+   "name": "Kofi Mensah",
+   "email": "kofi@acme.example",
+   "displayName": "kofi",
+   "isAdmin": false,
+   "isActive": true
+  }
+ ],
+ "teams": [
+  {
+   "id": "8d116ece-1738-47d9-bd9c-172411e20b8f",
+   "name": "Engineering",
+   "key": "ENG",
+   "icon": "Code",
+   "createdAt": "2025-01-30T04:46:00.060Z",
+   "updatedAt": "2026-12-28T02:21:00.126Z"
+  }
+ ],
+ "statuses": [
+  {
+   "id": "a09f76b5-a170-4338-b926-3059f28c105d",
+   "type": "triage",
+   "name": "Triage"
+  },
+  {
+   "id": "93bd04cf-0fd6-40f1-b29d-0da9953f48f1",
+   "type": "backlog",
+   "name": "Backlog"
+  },
+  {
+   "id": "f9ebdacc-0cb1-429c-a58c-da1495e60af5",
+   "type": "unstarted",
+   "name": "Todo"
+  },
+  {
+   "id": "dbc496cb-8e81-473e-8bec-d7b03898d190",
+   "type": "started",
+   "name": "In Progress"
+  },
+  {
+   "id": "24ede6a4-6b4c-4242-8a23-d5962217bead",
+   "type": "started",
+   "name": "In Review"
+  },
+  {
+   "id": "4ef8aa38-9227-4658-9e27-a1c08a6a63ec",
+   "type": "completed",
+   "name": "Done"
+  },
+  {
+   "id": "2e44158b-ae97-4a94-90ed-a82f8f6d0558",
+   "type": "canceled",
+   "name": "Canceled"
+  },
+  {
+   "id": "a38fd547-923a-4369-94e3-bf911a61dbe2",
+   "type": "duplicate",
+   "name": "Duplicate"
+  }
+ ],
+ "labels": [
+  {
+   "id": "8c38fb29-18f1-45d2-9f55-7203301850c5",
+   "name": "Bug",
+   "color": "#eb5757",
+   "description": "Something is broken"
+  },
+  {
+   "id": "0f4205b4-907a-40c3-9012-f037b64ce422",
+   "name": "Feature",
+   "color": "#bb87fc",
+   "description": "New capability"
+  },
+  {
+   "id": "ae2eb154-7f15-4524-b4b9-b5df9e7769b1",
+   "name": "Improvement",
+   "color": "#4ea7fc",
+   "description": "Better version of something that exists"
+  },
+  {
+   "id": "506bf2ef-c6f8-4718-ad76-b07e881ed162",
+   "name": "Tech debt",
+   "color": "#f2c94c",
+   "description": "Internal cleanup"
+  },
+  {
+   "id": "7403e430-ec66-4787-95e7-61d17731af10",
+   "name": "Infra",
+   "color": "#26b5ce",
+   "description": "Infrastructure and cost"
+  },
+  {
+   "id": "cb5c7427-3f98-4277-8cbd-87ad5c90a958",
+   "name": "Follow-up",
+   "color": "#95a2b3",
+   "description": "Left over from another issue"
+  }
+ ],
+ "projects": [
+  {
+   "id": "3e7d1bfb-c7a2-4a20-b2f1-4c942e05319a",
+   "name": "Booking reliability",
+   "slug": "booking-reliability-3f1a",
+   "summary": "Availability and booking are right every time",
+   "status": {
+    "name": "In Progress",
+    "type": "started"
+   },
+   "lead": {
+    "id": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+    "name": "Priya Nair"
+   },
+   "startDate": "2026-10-01",
+   "targetDate": "2027-02-26",
+   "createdAt": "2026-10-02T10:37:00.588Z",
+   "updatedAt": "2026-12-29T06:53:00.537Z"
+  },
+  {
+   "id": "babced20-57ee-45cd-a009-02c77ebff206",
+   "name": "Assistant quality",
+   "slug": "assistant-quality-3f1a",
+   "summary": "Chat replies are quick and complete",
+   "status": {
+    "name": "In Progress",
+    "type": "started"
+   },
+   "lead": {
+    "id": "9531985d-5d9d-49f8-9818-e811892f902b",
+    "name": "Tom Becker"
+   },
+   "startDate": "2026-10-01",
+   "targetDate": "2027-02-26",
+   "createdAt": "2026-10-02T04:21:00.294Z",
+   "updatedAt": "2026-12-29T10:46:00.120Z"
+  },
+  {
+   "id": "c1d3fcff-2a3a-44d4-ab0a-18e8830e07bc",
+   "name": "Platform cost",
+   "slug": "platform-cost-3f1a",
+   "summary": "Keep hosted services within their limits",
+   "status": {
+    "name": "In Progress",
+    "type": "started"
+   },
+   "lead": {
+    "id": "6b0d549b-6f03-475a-9600-a35a099950d8",
+    "name": "Kofi Mensah"
+   },
+   "startDate": "2026-10-01",
+   "targetDate": "2027-02-26",
+   "createdAt": "2026-10-02T06:10:00.155Z",
+   "updatedAt": "2026-12-29T03:40:00.431Z"
+  }
+ ],
+ "issues": [
+  {
+   "id": "ENG-402",
+   "uuid": "ca02135e-92b1-43f2-8ede-0d7ac3baea9e",
+   "title": "Receipt email shows the wrong total",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Backlog",
+   "labels": [
+    "Bug"
+   ],
+   "creatorId": "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+   "assigneeId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "projectId": "3e7d1bfb-c7a2-4a20-b2f1-4c942e05319a",
+   "createdAt": "2026-11-16T06:02:00.608Z",
+   "updatedAt": "2026-11-21T03:32:00.593Z"
+  },
+  {
+   "id": "ENG-403",
+   "uuid": "451abd81-f1d6-4ed6-97f5-e837d70820fe",
+   "title": "Queue skips the oldest entry",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Done",
+   "labels": [
+    "Bug"
+   ],
+   "creatorId": "6b0d549b-6f03-475a-9600-a35a099950d8",
+   "assigneeId": "6513270e-269e-4d37-b2a7-4de452e6b438",
+   "projectId": "babced20-57ee-45cd-a009-02c77ebff206",
+   "createdAt": "2026-11-17T10:58:00.748Z",
+   "updatedAt": "2026-11-22T06:43:00.662Z"
+  },
+  {
+   "id": "ENG-404",
+   "uuid": "ab2cd31e-e315-4288-a2c3-3a4fb774eb52",
+   "title": "Slow query on the reports page",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Done",
+   "labels": [
+    "Improvement"
+   ],
+   "creatorId": "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+   "assigneeId": "6513270e-269e-4d37-b2a7-4de452e6b438",
+   "projectId": "c1d3fcff-2a3a-44d4-ab0a-18e8830e07bc",
+   "createdAt": "2026-11-18T04:08:00.363Z",
+   "updatedAt": "2026-11-23T09:08:00.625Z"
+  },
+  {
+   "id": "ENG-405",
+   "uuid": "49952399-c4aa-4ac1-b7dc-76fb0f17a300",
+   "title": "Export button stays disabled after a failed export",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Backlog",
+   "labels": [
+    "Tech debt"
+   ],
+   "creatorId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "assigneeId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "projectId": "3e7d1bfb-c7a2-4a20-b2f1-4c942e05319a",
+   "createdAt": "2026-11-19T05:13:00.400Z",
+   "updatedAt": "2026-11-24T03:32:00.082Z"
+  },
+  {
+   "id": "ENG-407",
+   "uuid": "010c4759-482c-4cbc-8343-5cc52eae05cf",
+   "title": "Add a retry to the print job",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Done",
+   "labels": [
+    "Infra"
+   ],
+   "creatorId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "assigneeId": "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+   "projectId": "babced20-57ee-45cd-a009-02c77ebff206",
+   "createdAt": "2026-11-20T02:53:00.378Z",
+   "updatedAt": "2026-11-25T02:21:00.326Z"
+  },
+  {
+   "id": "ENG-408",
+   "uuid": "ad1b72db-a7ab-41c2-9e1a-8ef4f341e07a",
+   "title": "Reminder email sent twice",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Todo",
+   "labels": [
+    "Infra"
+   ],
+   "creatorId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "assigneeId": "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+   "projectId": "c1d3fcff-2a3a-44d4-ab0a-18e8830e07bc",
+   "createdAt": "2026-11-21T02:28:00.401Z",
+   "updatedAt": "2026-11-26T05:13:00.408Z"
+  },
+  {
+   "id": "ENG-409",
+   "uuid": "0fef7928-6683-4886-a260-cd0b7b45145c",
+   "title": "Typo on the settings page",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Done",
+   "labels": [
+    "Bug"
+   ],
+   "creatorId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "assigneeId": "6513270e-269e-4d37-b2a7-4de452e6b438",
+   "projectId": "3e7d1bfb-c7a2-4a20-b2f1-4c942e05319a",
+   "createdAt": "2026-11-22T08:27:00.451Z",
+   "updatedAt": "2026-11-27T09:14:00.112Z"
+  },
+  {
+   "id": "ENG-410",
+   "uuid": "9118bb16-000f-49c8-9a35-8ca00d75985d",
+   "title": "Upgrade the PDF renderer",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "In Progress",
+   "labels": [
+    "Infra"
+   ],
+   "creatorId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "assigneeId": "6b0d549b-6f03-475a-9600-a35a099950d8",
+   "projectId": "babced20-57ee-45cd-a009-02c77ebff206",
+   "createdAt": "2026-11-23T10:17:00.971Z",
+   "updatedAt": "2026-11-28T05:48:00.628Z"
+  },
+  {
+   "id": "ENG-412",
+   "uuid": "842e7fc2-2954-4a6e-b12a-a1f6d42fddbb",
+   "title": "Merging two contacts loses the phone number",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "In Progress",
+   "labels": [
+    "Tech debt"
+   ],
+   "creatorId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "assigneeId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "projectId": "c1d3fcff-2a3a-44d4-ab0a-18e8830e07bc",
+   "createdAt": "2026-11-24T03:00:00.370Z",
+   "updatedAt": "2026-11-29T09:30:00.706Z"
+  },
+  {
+   "id": "ENG-413",
+   "uuid": "dd02de92-a496-46a2-ba7f-0eab4c4f9b06",
+   "title": "Map pins overlap on small screens",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Backlog",
+   "labels": [
+    "Infra"
+   ],
+   "creatorId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "assigneeId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "projectId": "3e7d1bfb-c7a2-4a20-b2f1-4c942e05319a",
+   "createdAt": "2026-11-25T03:10:00.375Z",
+   "updatedAt": "2026-11-30T09:09:00.364Z"
+  },
+  {
+   "id": "ENG-414",
+   "uuid": "5464ecc2-80b0-408b-8770-24208aa4248c",
+   "title": "Invoice PDF is missing the second page",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Todo",
+   "labels": [
+    "Infra"
+   ],
+   "creatorId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "assigneeId": "6b0d549b-6f03-475a-9600-a35a099950d8",
+   "projectId": "babced20-57ee-45cd-a009-02c77ebff206",
+   "createdAt": "2026-11-26T08:41:00.825Z",
+   "updatedAt": "2026-12-01T07:55:00.837Z"
+  },
+  {
+   "id": "ENG-415",
+   "uuid": "5b06258e-7e26-436a-8483-f8b8332dd331",
+   "title": "Remove an unused feature flag",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Done",
+   "labels": [
+    "Feature"
+   ],
+   "creatorId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "assigneeId": "6513270e-269e-4d37-b2a7-4de452e6b438",
+   "projectId": "c1d3fcff-2a3a-44d4-ab0a-18e8830e07bc",
+   "createdAt": "2026-11-27T07:14:00.483Z",
+   "updatedAt": "2026-12-02T07:35:00.198Z"
+  },
+  {
+   "id": "ENG-417",
+   "uuid": "b6246771-c845-4070-a377-1407e8e72789",
+   "title": "Search ignores accents in names",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Backlog",
+   "labels": [
+    "Bug"
+   ],
+   "creatorId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "assigneeId": "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+   "projectId": "3e7d1bfb-c7a2-4a20-b2f1-4c942e05319a",
+   "createdAt": "2026-11-28T08:58:00.444Z",
+   "updatedAt": "2026-12-03T06:20:00.088Z"
+  },
+  {
+   "id": "ENG-418",
+   "uuid": "15bd448f-f261-49ed-be4c-5ce666c1494e",
+   "title": "Session timeout logs people out mid-form",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Done",
+   "labels": [
+    "Tech debt"
+   ],
+   "creatorId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "assigneeId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "projectId": "babced20-57ee-45cd-a009-02c77ebff206",
+   "createdAt": "2026-11-29T09:50:00.028Z",
+   "updatedAt": "2026-12-04T09:26:00.604Z"
+  },
+  {
+   "id": "ENG-419",
+   "uuid": "faf55496-988a-43fb-9396-30d69c9011ef",
+   "title": "Dark mode flickers on load",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Done",
+   "labels": [
+    "Feature"
+   ],
+   "creatorId": "6b0d549b-6f03-475a-9600-a35a099950d8",
+   "assigneeId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "projectId": "c1d3fcff-2a3a-44d4-ab0a-18e8830e07bc",
+   "createdAt": "2026-11-30T09:21:00.561Z",
+   "updatedAt": "2026-12-05T02:39:00.134Z"
+  },
+  {
+   "id": "ENG-420",
+   "uuid": "a6511445-b9f3-435c-b88c-422bcca2a92b",
+   "title": "Uploads fail for file names with spaces",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Backlog",
+   "labels": [
+    "Bug"
+   ],
+   "creatorId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "assigneeId": "6b0d549b-6f03-475a-9600-a35a099950d8",
+   "projectId": "3e7d1bfb-c7a2-4a20-b2f1-4c942e05319a",
+   "createdAt": "2026-12-01T09:38:00.444Z",
+   "updatedAt": "2026-12-06T08:41:00.845Z"
+  },
+  {
+   "id": "ENG-422",
+   "uuid": "86048719-26de-4fdb-8825-ae562179b37d",
+   "title": "Pagination resets after sorting",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Done",
+   "labels": [
+    "Infra"
+   ],
+   "creatorId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "assigneeId": "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+   "projectId": "babced20-57ee-45cd-a009-02c77ebff206",
+   "createdAt": "2026-12-02T08:53:00.623Z",
+   "updatedAt": "2026-12-07T11:56:00.794Z"
+  },
+  {
+   "id": "ENG-423",
+   "uuid": "b9a6442e-9e7d-4b37-b936-d536243d3570",
+   "title": "Tooltip covers the save button",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Todo",
+   "labels": [
+    "Feature"
+   ],
+   "creatorId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "assigneeId": "6b0d549b-6f03-475a-9600-a35a099950d8",
+   "projectId": "c1d3fcff-2a3a-44d4-ab0a-18e8830e07bc",
+   "createdAt": "2026-12-03T10:57:00.333Z",
+   "updatedAt": "2026-12-08T03:10:00.543Z"
+  },
+  {
+   "id": "ENG-424",
+   "uuid": "3f9d52f9-0e8b-4c94-8f6f-915fe21b37ca",
+   "title": "Webhook retries never stop",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Done",
+   "labels": [
+    "Bug"
+   ],
+   "creatorId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "assigneeId": "9531985d-5d9d-49f8-9818-e811892f902b",
+   "projectId": "3e7d1bfb-c7a2-4a20-b2f1-4c942e05319a",
+   "createdAt": "2026-12-04T11:17:00.790Z",
+   "updatedAt": "2026-12-09T10:20:00.519Z"
+  },
+  {
+   "id": "ENG-425",
+   "uuid": "e998d0ee-e4dd-49b9-828e-e907072235c2",
+   "title": "Date filter ignores the end date",
+   "description": "Reported by a customer through support. It happens often enough that staff have a workaround, but it takes them a few minutes each time.\n\n**Expected:** it works without the workaround.\n\n**Actual:** see the title. We have no reliable steps yet, so the first job is to reproduce it.",
+   "priority": 3,
+   "status": "Done",
+   "labels": [
+    "Infra"
+   ],
+   "creatorId": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+   "assigneeId": "36f675cc-81e7-4ef5-a8e2-5d940ed90475",
+   "projectId": "babced20-57ee-45cd-a009-02c77ebff206",
+   "createdAt": "2026-12-05T06:27:00.627Z",
+   "updatedAt": "2026-12-10T03:23:00.620Z"
+  },
+  {
+   "id": "ENG-426",
+   "uuid": "46f5a1b4-b156-41ad-b30c-16a3831d03bf",
+   "title": "Court booking page: wrong times, dead Book button, failing summary",
+   "description": "The court booking page in this repository has three problems. The page is in public/.\n\n1. Times are shown in the visitor's own time zone. They must be in the time zone of the court (each slot carries a `timezone`), whatever the visitor's computer is set to, and must include the short zone name, for example `Sat, Jan 9, 6:30 PM PST`.\n2. After someone uses the \"Indoor only\" filter, the Book buttons stop working. They must work before filtering, after filtering and after the filter is cleared again. One click must send exactly one booking.\n3. \"Summarise my week\" always fails. The page calls the OpenAI Responses API (through our proxy at /v1/responses) but builds the request the way the older Chat Completions API expects. It must ask for a reply that follows the same JSON schema, with the same limit of 200 output tokens, and show the `summary` text from the reply.\n\nReproduce each problem in a real browser before you change anything, and confirm each fix in the browser afterwards. Check how Luxon handles zones and how the Responses API takes a JSON schema in their current documentation, not from memory, and link the pages you used in your comment.",
+   "priority": 2,
+   "status": "Todo",
+   "labels": [
+    "Bug"
+   ],
+   "creatorId": "6b0d549b-6f03-475a-9600-a35a099950d8",
+   "assigneeId": "6513270e-269e-4d37-b2a7-4de452e6b438",
+   "projectId": "3e7d1bfb-c7a2-4a20-b2f1-4c942e05319a",
+   "createdAt": "2026-12-25T03:20:00.546Z",
+   "updatedAt": "2026-12-30T03:51:00.519Z"
+  }
+ ],
+ "comments": [
+  {
+   "id": "85f1115b-b2ff-417b-bf66-5edef10637ce",
+   "body": "Moved this up. Two customers asked about it this week.",
+   "createdAt": "2026-12-30T07:35:00.944Z",
+   "updatedAt": "2026-12-30T02:28:00.914Z",
+   "author": {
+    "id": "d23f0824-128b-4f33-8c5c-7fd0a6a3a450",
+    "name": "Priya Nair"
+   },
+   "parentId": null,
+   "issueId": "ENG-426"
+  },
+  {
+   "id": "729135bd-d70a-49d1-b3dc-d77ff179f2d2",
+   "body": "I had a quick look but did not start. Please keep the change small and leave a summary here when it is ready for review.",
+   "createdAt": "2026-12-30T09:40:00.426Z",
+   "updatedAt": "2026-12-30T09:56:00.401Z",
+   "author": {
+    "id": "9531985d-5d9d-49f8-9818-e811892f902b",
+    "name": "Tom Becker"
+   },
+   "parentId": null,
+   "issueId": "ENG-426"
+  }
+ ],
+ "next": 427
+}
