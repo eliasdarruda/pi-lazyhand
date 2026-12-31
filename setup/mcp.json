@@ -1,0 +1,7 @@
+{
+	"mcpServers": {
+		"openai-docs": {
+			"url": "https://developers.openai.com/mcp"
+		}
+	}
+}

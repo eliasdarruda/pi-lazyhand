@@ -1,0 +1,45 @@
+{
+	"name": "pi-barehand",
+	"version": "0.1.0",
+	"private": true,
+	"description": "Makes pi work from a shell with a short prompt and a usage meter, turns MCP servers into files that load only when used, and compacts long sessions the way Codex does.",
+	"type": "module",
+	"license": "UNLICENSED",
+	"keywords": [
+		"pi-package"
+	],
+	"engines": {
+		"node": ">=22.19.0"
+	},
+	"pi": {
+		"extensions": [
+			"./src/index.ts",
+			"./src/mcpfs/index.ts",
+			"./src/compaction/index.ts"
+		]
+	},
+	"scripts": {
+		"check": "npm run typecheck && npm run lint && npm test",
+		"typecheck": "tsc --noEmit",
+		"lint": "biome check .",
+		"fix": "biome check --write .",
+		"test": "vitest run"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-ai": "*",
+		"@earendil-works/pi-coding-agent": "*"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.10",
+		"@earendil-works/pi-ai": "1.12.0",
+		"@earendil-works/pi-coding-agent": "1.12.0",
+		"@types/node": "26.6.11",
+		"typescript": "7.0.2",
+		"vitest": "5.1.2",
+		"@types/proper-lockfile": "4.1.4"
+	},
+	"dependencies": {
+		"@earendil-works/pi-mcp": "1.12.0",
+		"proper-lockfile": "4.1.2"
+	}
+}
