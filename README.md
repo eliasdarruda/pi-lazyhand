@@ -5,12 +5,12 @@ Changes how [pi](https://pi.dev) works, for every session:
 - The model gets a shell and a short prompt in place of pi's file tools and guides, and decides the rest itself. Tools from other extensions stay.
 - It sees a usage meter after each turn. When it starts another `pi` from the shell, that run counts toward its parent.
 - MCP servers are files, found and started only when needed.
-- On a ChatGPT login, long sessions are compacted the way Codex does it.
+- On a ChatGPT login, long sessions are compacted as Codex does it.
 
 It suits frontier models. Smaller ones may do better with pi's own prompt and tools: run `pi -ne` for a session without any extensions.
 
 ```bash
-pi install ~/workspace/pi-barehand    # once
+./install.sh    # once
 
 pi
 pi -p "make the failing test pass"
@@ -47,26 +47,34 @@ $MCPFS/github/tools/search_issues --query "login bug" --limit 5 | grep open
 
 ## Compaction
 
-When a session on an `openai-codex` model gets long, or you run `/compact`, two things are saved:
+On `openai-codex` models, long sessions are compacted as [Codex does it](https://github.com/openai/codex/blob/main/codex-rs/core/src/compact_remote_v2.rs):
 
-- **OpenAI's checkpoint**, which is encrypted. Only the model that made it can read it, and it gets this one.
-- **pi's text summary.** Every other model gets this one, so you can switch models at any time and switch back.
+- At 90% of the context window, or on `/compact`, OpenAI turns the conversation into an encrypted checkpoint. Your latest messages, up to 64k tokens, are kept word for word beside it.
+- It takes one request: the session's next one plus a trigger, so almost all of it comes from the prompt cache.
+- GPT-5.6 to GPT-6.3 share checkpoints, so you can switch between Sol, Astra, Terra and Luna freely. If a conversation is too big for the model you switch to, the previous model compacts it first.
 
-If OpenAI's compaction fails, the summary is used by itself and a notice says so. `/compact <instructions>` always uses pi's own compaction, because OpenAI's takes no instructions. Both requests count on the meter.
+Where it does more than Codex:
 
-pi decides when to compact. `setup/settings.json` sets that to about 245k tokens for GPT-6.2 Sol and GPT-6.3 Astra, because requests above 272k are priced higher. To go back to pi's own compaction, disable `src/compaction/index.ts` in `pi config`.
+- Other models cannot read a checkpoint. The first time one needs it, the model that made it writes a handoff summary, which is saved in the session.
+- If OpenAI's compaction fails, pi writes a normal text summary. If that fails too, the conversation is left as it was.
+- `/compact <instructions>` uses pi's own compaction, because OpenAI's takes no instructions.
 
-## Set up a new machine
+The thresholds are in `agent/settings.json`. When OpenAI releases a model, add it there, and to `SHARING_MODELS` in `src/compaction/checkpoint.ts` if Codex lists it with the same `comp_hash`. Requests above 272k tokens are priced higher; to compact GPT-6.2 Sol before that, set its `reserveTokens` to 255200.
+
+To go back to pi's own compaction, disable `src/compaction/index.ts` in `pi config`.
+
+## This repo is the setup
+
+Like dotfiles: `install.sh` links everything in `agent/` into `~/.pi/agent`, so the files pi uses are the ones in git. After `pi mcp add` or a change in `/settings`, commit and push.
 
 ```bash
-npm install -g @earendil-works/pi-coding-agent@1.12.0
 git clone git@github.com:eliasdarruda/pi-barehand.git ~/workspace/pi-barehand
-cd ~/workspace/pi-barehand && npm install
-mkdir -p ~/.pi/agent && cp -n setup/*.json ~/.pi/agent/
-pi install ~/workspace/pi-barehand
+~/workspace/pi-barehand/install.sh
 ```
 
-Then start `pi` and sign in with `/login`. `cp -n` keeps files you already have, so merge those by hand. Sign-ins (`auth.json`, `mcp-auth.json`) and sessions stay out of this repo.
+It installs the pi version this repo is tested with, links the files (keeping a backup of any it replaces) and adds the plugins. Run it again after adding something to `agent/`, such as `AGENTS.md`, `keybindings.json`, `prompts/`, `skills/`, `themes/` or `extensions/`.
+
+Sign-ins (`auth.json`, `mcp-auth.json`), sessions and caches stay on the machine. Keep tokens out of `agent/mcp.json`: write `${MY_TOKEN}` and set the variable in your shell.
 
 ## Settings
 
@@ -105,7 +113,7 @@ Nested runs report on stderr after every turn, because pi kills timed-out comman
 
 For mcpfs, `src/mcpfs/index.ts` writes the files to a private temporary directory (`tree.ts`). Each file runs `client.js`, which sends its arguments over a socket to the pi process (`broker.ts`). That process holds the connections (`server.ts`) and credentials (`credentials.ts`), and reads options using the tool's schema (`arguments.ts`).
 
-For compaction, `src/compaction/index.ts` sends the session's next request with a compaction trigger added, which lets OpenAI reuse its prompt cache. `checkpoint.ts` stores the result in pi's compaction entry and puts it into later requests.
+For compaction, `src/compaction/index.ts` makes the requests through pi's own Codex client. `checkpoint.ts` builds what is stored in pi's compaction entry and puts it into later requests.
 
 ## Develop
 

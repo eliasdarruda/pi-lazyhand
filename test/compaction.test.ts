@@ -1,6 +1,6 @@
 /** Runs the real pi in RPC mode against a local stand-in for the Codex backend. */
 import { type ChildProcess, spawn } from "node:child_process";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -25,15 +25,20 @@ let events: Item[];
 let requests: Request[];
 let sealFails: boolean;
 let summaryFails: boolean;
+let handoffFails: boolean;
+/** What the model reports as the size of the conversation. */
+let contextTokens: number;
 
 const isSeal = ({ input }: Request) => input.at(-1)?.type === TRIGGER.type;
 const isSummary = ({ input }: Request) => /<conversation>|# Conversation/.test(JSON.stringify(input));
-const turns = () => requests.filter((r) => !isSeal(r) && !isSummary(r));
+const isHandoff = ({ input }: Request) =>
+	JSON.stringify(input.at(-1)).includes("Another model is taking over");
+const turns = () => requests.filter((r) => !isSeal(r) && !isSummary(r) && !isHandoff(r));
 const seals = () => requests.filter(isSeal);
 const last = () => turns().at(-1) as Request;
 
 function sse(item: Item): string {
-	const usage = { input_tokens: 900, output_tokens: 100, total_tokens: 1000 };
+	const usage = { input_tokens: contextTokens, output_tokens: 100, total_tokens: contextTokens + 100 };
 	const response = { id: "r", status: "completed", output: [item], usage };
 	return [
 		{ type: "response.created", response: { id: "r" } },
@@ -48,7 +53,8 @@ function sse(item: Item): string {
 beforeEach(async () => {
 	events = [];
 	requests = [];
-	sealFails = summaryFails = false;
+	sealFails = summaryFails = handoffFails = false;
+	contextTokens = 900;
 	server = createServer(async (req, res) => {
 		if (req.method !== "POST") {
 			res.writeHead(404).end(); // pi looks up the account's models
@@ -62,7 +68,11 @@ beforeEach(async () => {
 		);
 		const request = { model: body.model, input: body.input, headers: req.headers, body };
 		requests.push(request);
-		if ((isSeal(request) && sealFails) || (isSummary(request) && summaryFails)) {
+		if (
+			(isSeal(request) && sealFails) ||
+			(isSummary(request) && summaryFails) ||
+			(isHandoff(request) && handoffFails)
+		) {
 			res.writeHead(400, { "content-type": "application/json" });
 			res.end(JSON.stringify({ error: { message: "refused by test" } }));
 			return;
@@ -72,7 +82,11 @@ beforeEach(async () => {
 			res.end(sse({ type: "compaction", id: "cmp", encrypted_content: `sealed-${seals().length}` }));
 			return;
 		}
-		const text = isSummary(request) ? "THE TEXT SUMMARY" : `answer ${turns().length}`;
+		const text = isHandoff(request)
+			? "THE HANDOFF"
+			: isSummary(request)
+				? "THE TEXT SUMMARY"
+				: `answer ${turns().length}`;
 		const content = [{ type: "output_text", text, annotations: [] }];
 		res.end(sse({ type: "message", id: "msg", role: "assistant", status: "completed", content }));
 	});
@@ -81,11 +95,17 @@ beforeEach(async () => {
 	const claims = { "https://api.openai.com/auth": { chatgpt_account_id: "test" } };
 	const apiKey = `x.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.x`;
 	const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-	await writeFile(
-		join(dir, "models.json"),
-		JSON.stringify({ providers: { "openai-codex": { baseUrl, apiKey } } }),
-	);
-	const settings = { transport: "sse", compaction: { keepRecentTokens: 1 } };
+	const other = {
+		baseUrl,
+		apiKey: "none",
+		api: "openai-responses",
+		models: [{ id: "m", contextWindow: 200_000 }],
+	};
+	const providers = { "openai-codex": { baseUrl, apiKey }, other };
+	await writeFile(join(dir, "models.json"), JSON.stringify({ providers }));
+	const { compaction } = JSON.parse(await readFile("agent/settings.json", "utf8"));
+	// Our settings cover the Codex models. This one is for the other model, whose test session is tiny.
+	const settings = { transport: "sse", compaction: { ...compaction, keepRecentTokens: 1 } };
 	await writeFile(join(dir, "settings.json"), JSON.stringify(settings));
 	const extensions = ["src/index.ts", "src/compaction/index.ts"].flatMap((path) => ["-e", resolve(path)]);
 	child = spawn(
@@ -118,8 +138,8 @@ async function send(command: Item, until: (event: Item) => boolean): Promise<Ite
 const ask = (message: string) => send({ type: "prompt", message }, (e) => e.type === "agent_settled");
 const answered = (type: string) => (e: Item) => e.type === "response" && e.command === type;
 const compactNow = (extra: Item = {}) => send({ type: "compact", ...extra }, answered("compact"));
-const useModel = (modelId: string) =>
-	send({ type: "set_model", provider: "openai-codex", modelId }, answered("set_model"));
+const useModel = (modelId: string, provider = "openai-codex") =>
+	send({ type: "set_model", provider, modelId }, answered("set_model"));
 
 it("replaces the conversation with OpenAI's checkpoint, and seals again on top of it", async () => {
 	await ask("first question");
@@ -153,33 +173,83 @@ it("replaces the conversation with OpenAI's checkpoint, and seals again on top o
 	expect(JSON.stringify(last().input)).not.toContain("sealed-1");
 }, 20_000);
 
-it("gives another model the text summary, and the first model its checkpoint back", async () => {
+it("shares the checkpoint between Sol and Astra, without a second request", async () => {
 	await ask("first question");
 	await compactNow();
 	await useModel("gpt-6.3-astra");
 	await ask("asked on astra");
 	expect(last().model).toBe("gpt-6.3-astra");
-	expect(JSON.stringify(last().input)).toContain("THE TEXT SUMMARY");
+	expect(JSON.stringify(last().input)).toContain("sealed-1");
+	expect(requests).toHaveLength(3);
+}, 20_000);
+
+it("compacts at 90% of the context window, and not before", async () => {
+	contextTokens = 449_000;
+	await ask("first question");
+	expect(seals()).toHaveLength(0);
+	contextTokens = 451_000;
+	await ask("second question");
+	expect(seals()).toHaveLength(1);
+}, 20_000);
+
+it("compacts with the previous model when the conversation is too big for the new one", async () => {
+	contextTokens = 260_000;
+	await ask("first question");
+	await useModel("gpt-6.3-astra");
+	contextTokens = 900;
+	await ask("asked on astra");
+	expect(seals().map((r) => r.model)).toEqual(["gpt-6.2-sol"]);
+	expect(last().model).toBe("gpt-6.3-astra");
+	expect(JSON.stringify(last().input)).toContain("sealed-1");
+}, 20_000);
+
+it("writes one handoff for a model that cannot read the checkpoint", async () => {
+	await ask("first question");
+	await compactNow();
+	await useModel("m", "other");
+	await ask("asked elsewhere");
+	const handoffs = requests.filter(isHandoff);
+	expect(handoffs.map((r) => r.model)).toEqual(["gpt-6.2-sol"]);
+	expect(JSON.stringify(handoffs[0]?.input)).toContain("sealed-1");
+	expect(last().model).toBe("m");
+	expect(JSON.stringify(last().input)).toContain("THE HANDOFF");
 	expect(JSON.stringify(last().input)).not.toMatch(/sealed|barehand checkpoint/);
+
+	await ask("asked elsewhere again");
+	expect(requests.filter(isHandoff)).toHaveLength(1);
+
+	await compactNow();
+	expect(JSON.stringify(requests.find(isSummary)?.input)).toContain("THE HANDOFF");
 
 	await useModel("gpt-6.2-sol");
 	await ask("back on sol");
-	expect(JSON.stringify(last().input)).toContain("sealed-1");
-	expect(JSON.stringify(last().input)).toContain("asked on astra");
-	expect(JSON.stringify(last().input)).not.toContain("THE TEXT SUMMARY");
-}, 20_000);
-
-it("falls back to the text summary when OpenAI's compaction fails", async () => {
-	sealFails = true;
-	await ask("first question");
-	expect(await compactNow()).toMatchObject({ success: true });
-	expect(JSON.stringify(events)).toContain("Used pi's text summary");
-	await ask("second question");
 	expect(JSON.stringify(last().input)).toContain("THE TEXT SUMMARY");
 }, 20_000);
 
-it("keeps the conversation when the summary fails", async () => {
-	summaryFails = true;
+it("stops rather than let another model continue without the history", async () => {
+	handoffFails = true;
+	await ask("first question");
+	await compactNow();
+	await useModel("m", "other");
+	await ask("asked elsewhere");
+	expect(turns().map((r) => r.model)).not.toContain("m");
+	expect(JSON.stringify(events)).toContain("cannot read OpenAI's checkpoint");
+}, 20_000);
+
+it("lets pi write the summary when OpenAI's compaction fails", async () => {
+	await ask("first question");
+	await compactNow();
+	await ask("second question");
+	sealFails = true;
+	expect(await compactNow()).toMatchObject({ success: true });
+	expect(JSON.stringify(events)).toContain("OpenAI's compaction failed");
+	expect(JSON.stringify(requests.find(isSummary)?.input)).toContain("THE HANDOFF");
+	await ask("third question");
+	expect(JSON.stringify(last().input)).toContain("THE TEXT SUMMARY");
+}, 20_000);
+
+it("keeps the conversation when nothing can compact it", async () => {
+	sealFails = summaryFails = true;
 	await ask("first question");
 	expect(await compactNow()).toMatchObject({ success: false });
 	await ask("second question");
@@ -197,6 +267,6 @@ it("counts compaction on the meter", async () => {
 	await ask("first question");
 	await compactNow();
 	await send({ type: "prompt", message: "/meter" }, (e) => e.type === "extension_ui_request");
-	// One turn, one seal and one summary, at 1,000 tokens each.
-	expect(JSON.stringify(events.at(-1)) + JSON.stringify(events.at(-2))).toMatch(/turn 1 .*3\.0k tokens/);
+	// One turn and one compaction, at 1,000 tokens each.
+	expect(JSON.stringify(events.slice(-2))).toMatch(/turn 1 .*2\.0k tokens/);
 }, 20_000);

@@ -61,7 +61,7 @@ SOFTWARE.
 
 ## pi-codex-compaction
 
-`src/compaction` is adapted from pi-codex-compaction by Can Celik: https://github.com/ogulcancelik/pi-extensions
+`src/compaction` is based on pi-codex-compaction by Can Celik: https://github.com/ogulcancelik/pi-extensions
 
 ```text
 MIT License

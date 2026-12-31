@@ -1,0 +1,2 @@
+# install.sh sets this filter up. It keeps pi's per-machine values out of git.
+agent/settings.json filter=pi-settings

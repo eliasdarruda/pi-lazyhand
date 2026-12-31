@@ -1,0 +1,55 @@
+{
+  "defaultProvider": "openai-codex",
+  "defaultModel": "gpt-6.2-sol",
+  "compaction": {
+    "modelOverrides": {
+      "openai-codex/gpt-5.6-luna": {
+        "reserveTokens": 27200,
+        "keepRecentTokens": 1
+      },
+      "openai-codex/gpt-5.6-sol": {
+        "reserveTokens": 27200,
+        "keepRecentTokens": 1
+      },
+      "openai-codex/gpt-5.6-terra": {
+        "reserveTokens": 27200,
+        "keepRecentTokens": 1
+      },
+      "openai-codex/gpt-6-astra": {
+        "reserveTokens": 27200,
+        "keepRecentTokens": 1
+      },
+      "openai-codex/gpt-6-luna": {
+        "reserveTokens": 27200,
+        "keepRecentTokens": 1
+      },
+      "openai-codex/gpt-6-sol": {
+        "reserveTokens": 27200,
+        "keepRecentTokens": 1
+      },
+      "openai-codex/gpt-6.1-sol": {
+        "reserveTokens": 50000,
+        "keepRecentTokens": 1
+      },
+      "openai-codex/gpt-6.1-terra": {
+        "reserveTokens": 50000,
+        "keepRecentTokens": 1
+      },
+      "openai-codex/gpt-6.2-astra": {
+        "reserveTokens": 27200,
+        "keepRecentTokens": 1
+      },
+      "openai-codex/gpt-6.2-sol": {
+        "reserveTokens": 50000,
+        "keepRecentTokens": 1
+      },
+      "openai-codex/gpt-6.3-astra": {
+        "reserveTokens": 27200,
+        "keepRecentTokens": 1
+      }
+    }
+  },
+  "packages": [
+    "../../workspace/pi-barehand"
+  ]
+}
