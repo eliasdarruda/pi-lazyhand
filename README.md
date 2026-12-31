@@ -139,3 +139,7 @@ npm run check    # types, lint, tests
 Most tests run the real pi against a scripted local model (`test/harness.ts`), so they need no credentials.
 
 Lazyhand is based on pi-freehand and Microsoft's FreeHand, the file layout of mcpfs on [openai/mcpfs](https://github.com/openai/mcpfs), and compaction on [pi-codex-compaction](https://github.com/ogulcancelik/pi-extensions/tree/main/packages/pi-codex-compaction), and hooks on [pi-claude-hooks](https://github.com/jordyvanvorselen/pi-claude-hooks); see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## License
+
+[MIT](LICENSE). The projects it builds on keep their own notices in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
