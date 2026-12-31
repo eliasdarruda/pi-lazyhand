@@ -5,9 +5,6 @@ export const ENV = {
 	tools: "BAREHAND_TOOLS",
 	depth: "BAREHAND_DEPTH",
 	maxDepth: "BAREHAND_MAX_DEPTH",
-	usd: "BAREHAND_BUDGET_USD",
-	tokens: "BAREHAND_BUDGET_TOKENS",
-	enforce: "BAREHAND_ENFORCE",
 	priceAs: "BAREHAND_PRICE_AS",
 } as const;
 
@@ -25,10 +22,6 @@ export interface Settings {
 	tools: ToolChoice;
 	depth: number;
 	maxDepth?: number;
-	usd?: number;
-	tokens?: number;
-	/** Refuse tool calls once a budget is spent, instead of only reporting it. */
-	enforce: boolean;
 	priceAs?: ModelRef;
 	/** Values that could not be read. Tool calls are refused until they are fixed. */
 	problems: string[];
@@ -37,12 +30,12 @@ export interface Settings {
 export function readSettings(env: Record<string, string | undefined>): Settings {
 	const problems: string[] = [];
 
-	function amount(name: string, whole = false): number | undefined {
+	function count(name: string): number | undefined {
 		const raw = env[name]?.trim();
 		if (!raw) return undefined;
 		const value = Number(raw);
-		if (Number.isFinite(value) && value >= 0 && (!whole || Number.isInteger(value))) return value;
-		problems.push(`${name}="${raw}" is not a ${whole ? "whole " : ""}number of 0 or more`);
+		if (Number.isInteger(value) && value >= 0) return value;
+		problems.push(`${name}="${raw}" is not a whole number of 0 or more`);
 		return undefined;
 	}
 
@@ -55,23 +48,21 @@ export function readSettings(env: Record<string, string | undefined>): Settings 
 		return undefined;
 	}
 
-	function flag(name: string): boolean {
-		const raw = env[name]?.trim();
-		if (!raw || raw === "0") return false;
-		if (raw !== "1") problems.push(`${name}="${raw}" is not 0 or 1`);
-		return true;
-	}
-
 	return {
 		tools: readTools(env[ENV.tools]),
-		depth: amount(ENV.depth, true) ?? 0,
-		maxDepth: amount(ENV.maxDepth, true),
-		usd: amount(ENV.usd),
-		tokens: amount(ENV.tokens, true),
-		enforce: flag(ENV.enforce),
+		depth: count(ENV.depth) ?? 0,
+		maxDepth: count(ENV.maxDepth),
 		priceAs: model(ENV.priceAs),
 		problems,
 	};
+}
+
+/** Why tool calls must be refused, if they must. */
+export function refusal({ problems, depth, maxDepth }: Settings): string | undefined {
+	if (problems.length > 0) return `Barehand settings are invalid: ${problems.join("; ")}.`;
+	if (maxDepth !== undefined && depth > maxDepth) {
+		return `This run is nested ${depth} deep and the limit is ${maxDepth}.`;
+	}
 }
 
 /** `+a,+b` adds to the default; anything else replaces it. */

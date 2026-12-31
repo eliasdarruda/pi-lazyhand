@@ -8,11 +8,19 @@ import {
 	type ExtensionContext,
 	isToolCallEventType,
 } from "@earendil-works/pi-coding-agent";
-import { fileReport, type Ledger, newLedger, refusal, remaining, totalSpend } from "./ledger.ts";
+import { fileReport, type Ledger, newLedger, totalSpend } from "./ledger.ts";
 import { meterLine } from "./meter.ts";
 import { barehandPrompt } from "./prompt.ts";
 import { describeReport, encodeReport, type Report, takeReports } from "./report.ts";
-import { ENV, FILE_TOOLS, isKept, readSettings, type Settings, type ToolChoice } from "./settings.ts";
+import {
+	ENV,
+	FILE_TOOLS,
+	isKept,
+	readSettings,
+	refusal,
+	type Settings,
+	type ToolChoice,
+} from "./settings.ts";
 import { addSpend, type FindModel, spendOf } from "./usage.ts";
 
 /** One pi process. */
@@ -25,8 +33,8 @@ interface Run {
 	model: string;
 }
 
-// pi runs this module again on /reload, /new, /resume and /fork. The run belongs to the process, so budgets
-// and totals carry on across those.
+// pi runs this module again on /reload, /new, /resume and /fork. The run belongs to the process, so totals
+// carry on across those.
 const store = globalThis as { [key: symbol]: Run | undefined };
 const RUN = Symbol.for("pi-barehand.run");
 
@@ -39,10 +47,10 @@ export default function barehand(pi: ExtensionAPI): void {
 	let unreported = false;
 
 	pi.registerCommand("meter", {
-		description: "Show usage and limits, including nested pi runs",
+		description: "Show usage, including nested pi runs",
 		handler: async (_args, ctx) => {
 			if (!run) return;
-			const refused = refusal(run.settings, totalSpend(run.ledger));
+			const refused = refusal(run.settings);
 			ctx.ui.notify(
 				refused ? `${meter(run, ctx)}\n${refused}` : meter(run, ctx),
 				refused ? "warning" : "info",
@@ -58,7 +66,6 @@ export default function barehand(pi: ExtensionAPI): void {
 			total,
 			own: ledger.own,
 			nestedRuns: ledger.nested.size,
-			left: remaining(settings, total),
 			elapsedMs: Date.now() - startedAt,
 			depth: settings.depth,
 		});
@@ -127,8 +134,7 @@ export default function barehand(pi: ExtensionAPI): void {
 		if (!tools.includes("bash") || systemPromptOptions.customPrompt) return;
 		// pi describes MCP tools itself, and some may still be connecting.
 		const named = tools.filter((name) => !name.startsWith("mcp__"));
-		const hasBudget = settings.usd !== undefined || settings.tokens !== undefined;
-		systemPromptOptions.customPrompt = barehandPrompt(named, hasBudget);
+		systemPromptOptions.customPrompt = barehandPrompt(named);
 	});
 
 	pi.on("message_end", (event, ctx) => {
@@ -170,17 +176,17 @@ export default function barehand(pi: ExtensionAPI): void {
 
 	pi.on("tool_call", (event) => {
 		if (!run) return;
-		const { settings, ledger } = run;
-		const spend = totalSpend(ledger);
-		const refused = refusal(settings, spend);
+		const { settings } = run;
+		const refused = refusal(settings);
 		if (refused) return { block: true, reason: refused };
 		// An MCP server that connects mid-run adds tools after the last narrowing.
 		narrowTools(settings);
 		if (!isAllowed(settings.tools, event.toolName)) {
 			return { block: true, reason: `${event.toolName} is not one of the tools ${ENV.tools} allows.` };
 		}
+		// Tells pi runs started by this command that they are nested.
 		if (isToolCallEventType("bash", event)) {
-			event.input.command = `${nestedEnv(settings, remaining(settings, spend))}\n${event.input.command}`;
+			event.input.command = `export ${ENV.depth}=${settings.depth + 1}\n${event.input.command}`;
 		}
 	});
 
@@ -229,13 +235,4 @@ export default function barehand(pi: ExtensionAPI): void {
 		if (run && run.settings.depth > 0 && unreported && !ctx.hasUI)
 			process.stderr.write(`\n${report(run, false)}\n`);
 	});
-}
-
-/** Tells pi runs started by this command that they are nested, and what is left of the budget. */
-function nestedEnv(settings: Settings, left: ReturnType<typeof remaining>): string {
-	const vars = [`${ENV.depth}=${settings.depth + 1}`];
-	// An unknown cost stays unlimited here: refusal() has already stopped the call if budgets are enforced.
-	if (typeof left.usd === "number") vars.push(`${ENV.usd}=${left.usd.toFixed(6)}`);
-	if (left.tokens !== undefined) vars.push(`${ENV.tokens}=${Math.floor(left.tokens)}`);
-	return `export ${vars.join(" ")}`;
 }

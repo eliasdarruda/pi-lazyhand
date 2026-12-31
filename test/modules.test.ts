@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { fileReport, newLedger, refusal, remaining, totalSpend } from "../src/ledger.ts";
+import { fileReport, newLedger, totalSpend } from "../src/ledger.ts";
 import { meterLine } from "../src/meter.ts";
 import { describeReport, encodeReport, type Report, takeReports } from "../src/report.ts";
-import { isKept, readSettings } from "../src/settings.ts";
+import { isKept, readSettings, refusal } from "../src/settings.ts";
 import { addSpend, formatCost, noSpend, type Spend, spendOf } from "../src/usage.ts";
 
 const spend = (over: Partial<Spend> = {}): Spend => ({ ...noSpend(), ...over });
@@ -24,7 +24,6 @@ describe("settings", () => {
 		expect(readSettings({})).toMatchObject({
 			tools: { names: [], only: false },
 			depth: 0,
-			enforce: false,
 			problems: [],
 		});
 	});
@@ -43,16 +42,14 @@ describe("settings", () => {
 	});
 
 	it.each([
-		["BAREHAND_BUDGET_USD", "$5"],
-		["BAREHAND_BUDGET_USD", "-1"],
-		["BAREHAND_BUDGET_TOKENS", "10k"],
 		["BAREHAND_MAX_DEPTH", "1.5"],
-		["BAREHAND_ENFORCE", "true"],
+		["BAREHAND_MAX_DEPTH", "-1"],
+		["BAREHAND_MAX_DEPTH", "two"],
 		["BAREHAND_PRICE_AS", "opus"],
 	])("refuses tool calls when %s is %s", (name, value) => {
 		const settings = readSettings({ [name]: value });
 		expect(settings.problems).toHaveLength(1);
-		expect(refusal(settings, noSpend())).toContain(name);
+		expect(refusal(settings)).toContain(name);
 	});
 
 	it("keeps slashes in a model id", () => {
@@ -148,43 +145,22 @@ describe("ledger", () => {
 		expect(totalSpend(ledger).tokens).toBe(160);
 	});
 
-	it("only refuses a spent budget when told to enforce it", () => {
-		const spent = spend({ cost: 2, tokens: 10 });
-		expect(refusal(readSettings({ BAREHAND_BUDGET_USD: "1" }), spent)).toBeUndefined();
-		const enforce = { BAREHAND_ENFORCE: "1" };
-		expect(refusal(readSettings({ ...enforce, BAREHAND_BUDGET_USD: "1" }), spent)).toContain("dollar budget");
-		expect(refusal(readSettings({ ...enforce, BAREHAND_BUDGET_TOKENS: "10" }), spent)).toContain(
-			"token budget",
-		);
-		expect(refusal(readSettings({ ...enforce, BAREHAND_BUDGET_USD: "3" }), spent)).toBeUndefined();
-	});
-
-	it("refuses when an enforced dollar budget meets an unknown cost", () => {
-		const settings = readSettings({ BAREHAND_ENFORCE: "1", BAREHAND_BUDGET_USD: "1" });
-		expect(refusal(settings, spend({ tokens: 5, confidence: "unknown" }))).toContain("BAREHAND_PRICE_AS");
-	});
-
 	it("refuses below the depth limit", () => {
-		expect(
-			refusal(readSettings({ BAREHAND_DEPTH: "1", BAREHAND_MAX_DEPTH: "1" }), noSpend()),
-		).toBeUndefined();
-		expect(refusal(readSettings({ BAREHAND_DEPTH: "2", BAREHAND_MAX_DEPTH: "1" }), noSpend())).toContain(
-			"2 deep",
-		);
+		expect(refusal(readSettings({ BAREHAND_DEPTH: "1", BAREHAND_MAX_DEPTH: "1" }))).toBeUndefined();
+		expect(refusal(readSettings({ BAREHAND_DEPTH: "2", BAREHAND_MAX_DEPTH: "1" }))).toContain("2 deep");
 	});
 });
 
 describe("meter", () => {
 	it("shows the short form", () => {
 		const total = spend({ input: 200, cacheRead: 800, tokens: 1000, cost: 0.25 });
-		const base = { turns: 1, total, own: total, nestedRuns: 0, left: {}, elapsedMs: 4000, depth: 0 };
+		const base = { turns: 1, total, own: total, nestedRuns: 0, elapsedMs: 4000, depth: 0 };
 		expect(meterLine({ ...base, context: { tokens: 1000, contextWindow: 200_000 } })).toBe(
 			"[meter] turn 1 · context 1.0k/200.0k · 1.0k tokens, 80% cached · $0.25 · 4s",
 		);
 	});
 
-	it("shows nested runs, budgets and depth when there are any", () => {
-		const settings = readSettings({ BAREHAND_BUDGET_USD: "5", BAREHAND_BUDGET_TOKENS: "9000" });
+	it("shows nested runs and depth when there are any", () => {
 		const total = spend({ tokens: 1000, cost: 0.75 });
 		const own = spend({ cost: 0.5 });
 		expect(
@@ -193,12 +169,11 @@ describe("meter", () => {
 				total,
 				own,
 				nestedRuns: 1,
-				left: remaining(settings, total),
 				elapsedMs: 65_000,
 				depth: 1,
 			}),
 		).toBe(
-			"[meter] turn 3 · context ?/? · 1.0k tokens, 0% cached · $0.75 · 1 nested run, own share $0.50 · $4.25 left · 8.0k tokens left · 1m05s · depth 1",
+			"[meter] turn 3 · context ?/? · 1.0k tokens, 0% cached · $0.75 · 1 nested run, own share $0.50 · 1m05s · depth 1",
 		);
 	});
 });

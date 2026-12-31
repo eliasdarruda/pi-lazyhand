@@ -17,34 +17,29 @@ it("gives the model bash, our prompt and a meter", async () => {
 	);
 });
 
-it("adds a nested run's usage to its parent, and hands down what is left of the budget", async () => {
+it("adds a nested run's usage to its parent", async () => {
 	pi.script = {
 		parent: [{ bash: command("nested") }, { say: "all done" }],
-		nested: [{ bash: "echo depth=$BAREHAND_DEPTH usd=$BAREHAND_BUDGET_USD" }, { say: "pong" }],
+		nested: [{ bash: "echo depth=$BAREHAND_DEPTH" }, { say: "pong" }],
 	};
-	const { stdout, stderr } = await pi.run("parent", { BAREHAND_BUDGET_USD: "1" });
+	const { stdout, stderr } = await pi.run("parent");
 
 	expect(prompted("nested")[0]?.tools?.map((t) => t.function.name)).toEqual(["bash"]);
-	// $1 less the parent's turn, less the nested run's turn.
-	expect(results(prompted("nested")[1])[0]).toContain("depth=2 usd=0.800000");
+	expect(results(prompted("nested")[1])[0]).toContain("depth=2");
 	const seen = results(prompted("parent")[1])[0];
 	expect(seen).toContain("pong");
 	expect(seen).toContain("[nested run] 2 turns · 2.0k tokens · $0.20");
-	expect(seen).toContain("$0.30 · 1 nested run, own share $0.10 · $0.70 left");
+	expect(seen).toContain("$0.30 · 1 nested run, own share $0.10");
 	expect(seen).not.toContain("[barehand:report]");
 	expect(stdout.trim()).toBe("all done"); // a run nobody nested keeps its output clean
 	expect(stderr).not.toContain("[barehand:report]");
 });
 
-it("refuses tool calls once an enforced budget is spent, or when a limit is mistyped", async () => {
+it("refuses tool calls when a limit is mistyped", async () => {
 	pi.script = { solo: [{ bash: "echo ran" }, { say: "stopped" }] };
-	await pi.run("solo", { BAREHAND_BUDGET_USD: "0.05", BAREHAND_ENFORCE: "1" });
-	expect(results(pi.requests[1])[0]).toContain("The dollar budget is spent.");
-
-	pi.requests = [];
-	const { stderr } = await pi.run("solo", { BAREHAND_BUDGET_USD: "$5" });
-	expect(results(pi.requests[1])[0]).toContain('BAREHAND_BUDGET_USD="$5" is not a number');
-	expect(stderr).toContain("BAREHAND_BUDGET_USD");
+	const { stderr } = await pi.run("solo", { BAREHAND_MAX_DEPTH: "two" });
+	expect(results(pi.requests[1])[0]).toContain('BAREHAND_MAX_DEPTH="two" is not a whole number');
+	expect(stderr).toContain("BAREHAND_MAX_DEPTH");
 });
 
 it("gives way to tools and a prompt the user chose", async () => {

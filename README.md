@@ -15,7 +15,6 @@ It suits frontier models. Smaller ones may do better with pi's own prompt and to
 
 pi
 pi -p "make the failing test pass"
-BAREHAND_BUDGET_USD=5 BAREHAND_ENFORCE=1 pi
 ```
 
 Your own choices win: `--tools` leaves the tools as you name them, and `--system-prompt` or a `SYSTEM.md` replaces the prompt.
@@ -23,7 +22,7 @@ Your own choices win: `--tools` leaves the tools as you name them, and `--system
 After each turn the model sees a line like this. `/meter` shows you the same one.
 
 ```text
-[meter] turn 7 · context 41.2k/200.0k · 233.0k tokens, 81% cached · $0.62 · 2 nested runs, own share $0.41 · $4.38 left · 3m10s
+[meter] turn 7 · context 41.2k/200.0k · 233.0k tokens, 81% cached · $0.62 · 2 nested runs, own share $0.41 · 3m10s
 ```
 
 ## MCP servers as files
@@ -95,22 +94,20 @@ Sign-ins (`auth.json`, `mcp-auth.json`), sessions and caches stay on the machine
 
 All are environment variables, so nested runs inherit them.
 
-| Variable                                        | Meaning                                                                                                                                                                          |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `BAREHAND_TOOLS`                                | Tools to keep, comma-separated, `*` as wildcard. Default: all but pi's file tools. `+read,+edit` adds to the default; `bash` alone replaces it. Never turns on a tool pi has off |
-| `BAREHAND_BUDGET_USD`, `BAREHAND_BUDGET_TOKENS` | Budget for this run and everything nested in it. Shown on the meter                                                                                                              |
-| `BAREHAND_ENFORCE=1`                            | Refuse tool calls once a budget is spent                                                                                                                                         |
-| `BAREHAND_MAX_DEPTH`                            | How many levels of nested runs may use tools. `0` allows none                                                                                                                    |
-| `BAREHAND_PRICE_AS=provider/model`              | Estimate dollars at this model's rates when the real cost is unknown, as on a subscription                                                                                       |
+| Variable                           | Meaning                                                                                                                                                                          |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BAREHAND_TOOLS`                   | Tools to keep, comma-separated, `*` as wildcard. Default: all but pi's file tools. `+read,+edit` adds to the default; `bash` alone replaces it. Never turns on a tool pi has off |
+| `BAREHAND_MAX_DEPTH`               | How many levels of nested runs may use tools. `0` allows none                                                                                                                    |
+| `BAREHAND_PRICE_AS=provider/model` | Estimate dollars at this model's rates when the real cost is unknown, as on a subscription                                                                                       |
 
 `BAREHAND_DEPTH` is set for nested runs automatically.
 
-A setting that cannot be read (`BAREHAND_BUDGET_USD='$5'`) blocks tool calls until it is fixed, rather than leaving you with no limit. So does an enforced dollar budget when the cost is unknown.
+A setting that cannot be read (`BAREHAND_MAX_DEPTH=two`) blocks tool calls until it is fixed.
 
 ## Safety
 
 - The model runs shell commands with your permissions and credentials, with no confirmation. Use a container for code you do not trust.
-- Budgets are checked before each tool call, so a run can overshoot by a turn. Nested runs started in parallel each get the whole remainder.
+- Nothing limits what a run may spend. The meter only shows it.
 - MCP tools are run through `bash`. Extensions that ask before a tool call see the shell command, not a separate MCP call, and `BAREHAND_TOOLS=bash` does not block MCP. Use `--no-mcp` for that.
 - Reports are read from command output, so a command could print a fake one and inflate the meter.
 
@@ -118,9 +115,9 @@ A setting that cannot be read (`BAREHAND_BUDGET_USD='$5'`) blocks tool calls unt
 
 `src/index.ts` connects pi's events to the other modules:
 
-- `settings.ts` reads the environment and matches tool names
+- `settings.ts` reads the environment, matches tool names, and decides when to refuse a tool call
 - `usage.ts` prices messages and adds up spend
-- `ledger.ts` tracks own and nested spend, and decides when to refuse a tool call
+- `ledger.ts` tracks own and nested spend
 - `report.ts` is the `[barehand:report]` line a nested run prints for its parent
 - `meter.ts` and `prompt.ts` are the text the model sees
 
