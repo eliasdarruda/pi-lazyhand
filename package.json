@@ -2,7 +2,7 @@
 	"name": "pi-lazyhand",
 	"version": "0.1.0",
 	"private": true,
-	"description": "Makes pi work from a shell with a short prompt and a usage meter, turns MCP servers into files that load only when used, compacts long sessions the way Codex does, and runs Claude Code hooks.",
+	"description": "Makes pi work from a shell with a short prompt and a usage meter, turns MCP servers into files that load only when used, compacts long sessions the way Codex does, runs Claude Code hooks, and adds /btw for side questions.",
 	"type": "module",
 	"license": "MIT",
 	"keywords": [
@@ -16,7 +16,8 @@
 			"./src/hooks/index.ts",
 			"./src/index.ts",
 			"./src/mcpfs/index.ts",
-			"./src/compaction/index.ts"
+			"./src/compaction/index.ts",
+			"./src/btw/index.ts"
 		]
 	},
 	"scripts": {
@@ -28,12 +29,14 @@
 	},
 	"peerDependencies": {
 		"@earendil-works/pi-ai": "*",
-		"@earendil-works/pi-coding-agent": "*"
+		"@earendil-works/pi-coding-agent": "*",
+		"@earendil-works/pi-tui": "*"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
 		"@earendil-works/pi-ai": "1.12.0",
 		"@earendil-works/pi-coding-agent": "1.12.0",
+		"@earendil-works/pi-tui": "1.12.0",
 		"@types/node": "26.6.11",
 		"typescript": "7.0.2",
 		"vitest": "5.1.2",

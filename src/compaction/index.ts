@@ -25,6 +25,7 @@ import {
 const PROVIDER = "openai-codex";
 const FEATURE_HEADER = "x-codex-beta-features";
 const FEATURE = "remote_compaction_v2";
+export const CHECKPOINT_HEADERS = { [FEATURE_HEADER]: FEATURE };
 const TIMEOUT_MS = 5 * 60_000;
 const HANDOFF = "lazyhand-codex-handoff";
 const SEALED =
@@ -63,7 +64,7 @@ export default function codexCompaction(pi: ExtensionAPI): void {
 	pi.on("context_with_system", async (event, ctx) => {
 		const checkpoint = findCheckpoint(ctx.sessionManager.getBranch());
 		if (!checkpoint) return;
-		if (isCodex(ctx.model) && canShare(ctx.model.id, checkpoint.model)) {
+		if (canRead(ctx.model, checkpoint)) {
 			return { messages: withMarker(ctx, event.messages, checkpoint) };
 		}
 		try {
@@ -100,8 +101,12 @@ export default function codexCompaction(pi: ExtensionAPI): void {
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-function isCodex(model: Model | undefined): model is Model {
+export function isCodex(model: Model | undefined): model is Model {
 	return model?.provider === PROVIDER && model.api === "openai-codex-responses";
+}
+
+export function canRead(model: Model | undefined, checkpoint: Checkpoint): boolean {
+	return isCodex(model) && canShare(model.id, checkpoint.model);
 }
 
 /**
@@ -122,7 +127,7 @@ function sealingModel(ctx: ExtensionContext, checkpoint: Checkpoint | undefined)
 	return isLarger && canShare(previous.id, model.id) ? previous : model;
 }
 
-function withMarker<T extends { role: string }>(
+export function withMarker<T extends { role: string }>(
 	{ sessionManager }: ExtensionContext,
 	messages: T[],
 	checkpoint: Checkpoint,
@@ -165,11 +170,8 @@ async function handoff(
 	signal: AbortSignal | undefined,
 ): Promise<string> {
 	const { modelRegistry, sessionManager } = ctx;
-	const saved = sessionManager
-		.getBranch()
-		.map(savedHandoff)
-		.find((h) => h?.entryId === checkpoint.entryId);
-	if (saved) return saved.summary;
+	const saved = savedHandoff(sessionManager.getBranch(), checkpoint);
+	if (saved) return saved;
 	const model = modelRegistry.find(PROVIDER, checkpoint.model);
 	if (!model) throw new Error(`${checkpoint.model} is not available to summarize it.`);
 	const { messages } = sessionManager.buildSessionProjection();
@@ -187,10 +189,13 @@ async function handoff(
 	return summary;
 }
 
-function savedHandoff(entry: SessionEntry): { entryId: string; summary: string } | undefined {
-	return entry.type === "custom" && entry.customType === HANDOFF
-		? (entry.data as { entryId: string; summary: string })
-		: undefined;
+export function savedHandoff(branch: SessionEntry[], checkpoint: Checkpoint): string | undefined {
+	for (const entry of branch) {
+		if (entry.type !== "custom" || entry.customType !== HANDOFF) continue;
+		const { entryId, summary } = entry.data as { entryId: string; summary: string };
+		if (entryId === checkpoint.entryId) return summary;
+	}
+	return undefined;
 }
 
 /** One extra request in this session, through pi's own Codex client. */
@@ -212,7 +217,7 @@ async function ask(
 				transport: "sse",
 				sessionId: sessionManager.getSessionId(),
 				reasoning: thinkingLevel === "off" ? undefined : thinkingLevel,
-				headers: { [FEATURE_HEADER]: FEATURE },
+				headers: CHECKPOINT_HEADERS,
 				onPayload: (payload) => {
 					// The space pi leaves for a reply can be less than compaction needs.
 					const { max_output_tokens: _, ...body } = payload as Item & { input: Item[] };

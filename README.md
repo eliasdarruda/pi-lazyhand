@@ -13,6 +13,7 @@ Gives [pi](https://pi.dev) as little as possible up front and lets the model fet
 - MCP servers are files, found and started only when needed.
 - On a ChatGPT login, long sessions are compacted as Codex does it.
 - Claude Code hooks run in pi too.
+- `/btw` answers a side question while the model works.
 
 It suits frontier models. Smaller ones may do better with pi's own prompt and tools: run `pi -ne` for a session without any extensions.
 
@@ -83,6 +84,17 @@ The hooks in `.claude/settings.json`, `.claude/settings.local.json` and `~/.clau
 
 To turn it off, disable `src/hooks/index.ts` in `pi config`.
 
+## Side questions
+
+`/btw <question>` works as in Claude Code. It asks about the session in a panel, also while the model is working, and the conversation never sees the question or the answer.
+
+- It knows everything in the session except the reply still being written, and your last 20 side questions. It has no tools.
+- It sends the session's own request with the question at the end, so most of it comes from the prompt cache. The cost counts in pi's footer and `/session`, but not in the meter.
+- `/btw` alone reopens the last answer. Keys: `Esc`, `Enter` or `Space` close, `↑` `↓` scroll, `[` `]` step through earlier answers, `c` copies, `x` clears the earlier ones.
+- Claude Code's `f`, which continues in a subagent, is missing: pi has no subagents.
+
+To turn it off, disable `src/btw/index.ts` in `pi config`.
+
 ## This repo is the setup
 
 Like dotfiles: `install.sh` links everything in `agent/` into `~/.pi/agent`, so the files pi uses are the ones in git. After `pi mcp add` or a change in `/settings`, commit and push.
@@ -134,6 +146,8 @@ For mcpfs, `src/mcpfs/index.ts` writes the files to a private temporary director
 For compaction, `src/compaction/index.ts` makes the requests through pi's own Codex client. `checkpoint.ts` builds what is stored in pi's compaction entry and puts it into later requests.
 
 For hooks, `src/hooks/config.ts` reads the settings, `run.ts` runs the commands and reads their answers, and `index.ts` connects them to pi's events. It is listed first in `package.json`, so hooks see commands before lazyhand adds to them.
+
+For `/btw`, `src/btw/ask.ts` builds and sends the request, `overlay.ts` draws the panel, and `index.ts` keeps the answers.
 
 ## Develop
 

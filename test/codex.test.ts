@@ -26,6 +26,8 @@ let requests: Request[];
 let sealFails: boolean;
 let summaryFails: boolean;
 let handoffFails: boolean;
+/** Holds back the next answer to a turn until it resolves. */
+let held: Promise<void> | undefined;
 /** What the model reports as the size of the conversation. */
 let contextTokens: number;
 
@@ -33,7 +35,9 @@ const isSeal = ({ input }: Request) => input.at(-1)?.type === TRIGGER.type;
 const isSummary = ({ input }: Request) => /<conversation>|# Conversation/.test(JSON.stringify(input));
 const isHandoff = ({ input }: Request) =>
 	JSON.stringify(input.at(-1)).includes("Another model is taking over");
-const turns = () => requests.filter((r) => !isSeal(r) && !isSummary(r) && !isHandoff(r));
+const isSide = ({ input }: Request) => JSON.stringify(input.at(-1)).includes("<side-question>");
+const turns = () => requests.filter((r) => !isSeal(r) && !isSummary(r) && !isHandoff(r) && !isSide(r));
+const sides = () => requests.filter(isSide);
 const seals = () => requests.filter(isSeal);
 const last = () => turns().at(-1) as Request;
 
@@ -54,6 +58,7 @@ beforeEach(async () => {
 	events = [];
 	requests = [];
 	sealFails = summaryFails = handoffFails = false;
+	held = undefined;
 	contextTokens = 900;
 	server = createServer(async (req, res) => {
 		if (req.method !== "POST") {
@@ -86,7 +91,10 @@ beforeEach(async () => {
 			? "THE HANDOFF"
 			: isSummary(request)
 				? "THE TEXT SUMMARY"
-				: `answer ${turns().length}`;
+				: isSide(request)
+					? `aside ${sides().length}`
+					: `answer ${turns().length}`;
+		if (!isSide(request)) await held;
 		const content = [{ type: "output_text", text, annotations: [] }];
 		res.end(sse({ type: "message", id: "msg", role: "assistant", status: "completed", content }));
 	});
@@ -107,7 +115,10 @@ beforeEach(async () => {
 	// Our settings cover the Codex models. This one is for the other model, whose test session is tiny.
 	const settings = { transport: "sse", compaction: { ...compaction, keepRecentTokens: 1 } };
 	await writeFile(join(dir, "settings.json"), JSON.stringify(settings));
-	const extensions = ["src/index.ts", "src/compaction/index.ts"].flatMap((path) => ["-e", resolve(path)]);
+	const extensions = ["src/index.ts", "src/compaction/index.ts", "src/btw/index.ts"].flatMap((path) => [
+		"-e",
+		resolve(path),
+	]);
 	child = spawn(
 		resolve("node_modules/.bin/pi"),
 		["-ne", ...extensions, "--mode", "rpc", "--model", "openai-codex/gpt-6.2-sol"],
@@ -138,6 +149,8 @@ async function send(command: Item, until: (event: Item) => boolean): Promise<Ite
 const ask = (message: string) => send({ type: "prompt", message }, (e) => e.type === "agent_settled");
 const answered = (type: string) => (e: Item) => e.type === "response" && e.command === type;
 const compactNow = (extra: Item = {}) => send({ type: "compact", ...extra }, answered("compact"));
+const btw = async (question: string) =>
+	(await send({ type: "prompt", message: `/btw ${question}` }, (e) => e.method === "notify")).message;
 const useModel = (modelId: string, provider = "openai-codex") =>
 	send({ type: "set_model", provider, modelId }, answered("set_model"));
 
@@ -269,4 +282,50 @@ it("counts compaction on the meter", async () => {
 	await send({ type: "prompt", message: "/meter" }, (e) => e.type === "extension_ui_request");
 	// One turn and one compaction, at 1,000 tokens each.
 	expect(JSON.stringify(events.slice(-2))).toMatch(/turn 1 .*2\.0k tokens/);
+}, 20_000);
+
+it("answers /btw while the agent works, from the cache, and keeps it out of the conversation", async () => {
+	await ask("first question");
+	let release = () => {};
+	held = new Promise((done) => {
+		release = done;
+	});
+	const working = ask("second question");
+	await expect.poll(() => turns().length).toBe(2);
+	expect(await btw("what was first?")).toBe("aside 1");
+	expect(events.filter((e) => e.type === "agent_settled")).toHaveLength(1);
+
+	const main = last();
+	const [side] = sides() as [Request];
+	expect(side.input.slice(0, main.input.length)).toEqual(main.input);
+	expect(JSON.stringify(side.input.at(-1))).toContain("what was first?");
+	expect(side.body.tools).toEqual(main.body.tools);
+	expect(side.body.tool_choice).toBe("none");
+	expect(side.body.prompt_cache_key).toBe(main.body.prompt_cache_key);
+	expect(side.body.reasoning).toEqual(main.body.reasoning);
+
+	// The next side question knows the last one.
+	expect(await btw("and then?")).toBe("aside 2");
+	expect(JSON.stringify(sides()[1]?.input)).toMatch(/what was first\?.*aside 1.*and then\?/);
+
+	release();
+	await working;
+	await ask("third question");
+	expect(JSON.stringify(last().input)).toContain("answer 2");
+	expect(JSON.stringify(last().input)).not.toMatch(/aside|side-question/);
+}, 20_000);
+
+it("answers /btw from a compacted conversation, on any model that has read it", async () => {
+	await ask("first question");
+	await compactNow();
+	expect(await btw("what was first?")).toBe("aside 1");
+	expect(JSON.stringify(sides()[0]?.input)).toContain("sealed-1");
+
+	await useModel("m", "other");
+	expect(await btw("still there?")).toContain("Send it a message first");
+	await ask("asked elsewhere");
+	expect(await btw("still there?")).toBe("aside 2");
+	const input = JSON.stringify(sides()[1]?.input);
+	expect(input).toContain("THE HANDOFF");
+	expect(input).not.toMatch(/sealed|lazyhand checkpoint/);
 }, 20_000);
